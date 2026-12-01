@@ -53,6 +53,8 @@ public class FlowerModScript : MonoBehaviour
     }
     public void SpawnPetals()
     {
+        if (petalCount > 0) allPetalsDead = false;
+
         degreasBetweenPetals = 360 / petalCount;
         for (int i = petalCount; i > 0; i--)
         {
@@ -76,7 +78,7 @@ public class FlowerModScript : MonoBehaviour
     {
         if (allPetalsDead) return;
 
-        await System.Threading.Tasks.Task.Delay(10);
+        await Awaitable.NextFrameAsync();
         for (int i = 0; i < petals.Count; i++)
         {
             if (petals[i] == null)

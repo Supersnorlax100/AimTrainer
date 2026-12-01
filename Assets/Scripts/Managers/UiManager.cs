@@ -3,8 +3,6 @@ using TMPro;
 using UnityEngine.UI;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Unity.VisualScripting;
-using System;
 
 // Intentionally useless on start menu
 public class UiManager : MonoBehaviour
@@ -92,12 +90,9 @@ public class UiManager : MonoBehaviour
 
         EventManager.exitRoom += CloseAllMenus;
         EventManager.exitRoom += RoomCompletionMenu;
-        // EventManager.levelClear += LevelCompletionMenu;
+        EventManager.levelClear += LevelCompletionMenu;
 
         EventManager.enterRoom += EnterRoom;
-
-        EventManager.restart += CloseAllMenus;
-        EventManager.restart += CloseSpecialMenus;
     }
 
     void OnDisable()
@@ -110,9 +105,6 @@ public class UiManager : MonoBehaviour
         EventManager.exitRoom -= CloseAllMenus;
         EventManager.exitRoom -= RoomCompletionMenu;
         EventManager.enterRoom -= EnterRoom;
-
-        EventManager.restart -= CloseAllMenus;
-        EventManager.restart -= CloseSpecialMenus;
     }
 
     void Start()
@@ -245,6 +237,7 @@ public class UiManager : MonoBehaviour
         GameManager.instance.ForceLock(isOpening);
         GameManager.instance.Pause(true);
         GameManager.instance.CursorLock(! isOpening);
+        Debug.Log("is opening room completion: " + isOpening);
 
         // The math for the display numbers can be a little odd due to the timing of the exit room event is called
         // Debug.Log("Mathf.CeilToInt(GameManager.instance.roomScore * GameManager.instance.accuracy): " + Mathf.CeilToInt(GameManager.instance.roomScore * GameManager.instance.accuracy));
@@ -268,10 +261,16 @@ public class UiManager : MonoBehaviour
     public void LevelCompletionMenu()
     {
         bool isOpening = !levelCompletionMenu.activeSelf;
+        if (isOpening && roomCompletionMenu.activeSelf)
+        {
+            roomCompletionMenu.SetActive(false);
+        }
+
         levelCompletionMenu.SetActive(isOpening);
         GameManager.instance.ForceLock(isOpening);
         GameManager.instance.Pause(true);
         GameManager.instance.CursorLock(! isOpening);
+        Debug.Log("is opening levelmenu: " + isOpening);
 
         // The math for the display numbers can be a little odd due to the timing of the exit room event is called
         // Debug.Log("Mathf.CeilToInt(GameManager.instance.roomScore * GameManager.instance.accuracy): " + Mathf.CeilToInt(GameManager.instance.roomScore * GameManager.instance.accuracy));
@@ -315,10 +314,12 @@ public class UiManager : MonoBehaviour
         if (activeMenu) MenuOpen(activeMenu, false, false);
     }
 
+    // Be careful with these
     public void CloseSpecialMenus()
     {
         deathScreen.SetActive(false);
         infoPrompt.SetActive(false);
+        timerScript.ForceStop();
         roomCompletionMenu.SetActive(false);
     }
 
@@ -344,8 +345,23 @@ public class UiManager : MonoBehaviour
         }
     }
 
+    public void LoadingScreen(bool isVisible)
+    {
+        // TODO
+    }
+
 
     #region Button Functions
+    public void ButtonRestart()
+    {
+        _ = GameManager.instance.Restart();
+    }
+
+    public void NextLevel()
+    {
+        MapManager.instance.NextLevel();
+    }
+
     public void PauseMenuClose()
     {
         MenuOpen(pauseMenu, false, false);

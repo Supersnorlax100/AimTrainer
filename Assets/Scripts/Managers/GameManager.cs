@@ -1,5 +1,6 @@
 
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -16,6 +17,7 @@ public class GameManager : MonoBehaviour
 {
     public static GameManager instance;
 
+
     [HideInInspector] public bool isSceneChanging; // On destroy functionality occurs on enemies even on scene change which throws errors
 
     public float[] playerStats = new float[11];
@@ -30,7 +32,6 @@ public class GameManager : MonoBehaviour
     [HideInInspector] public float timeMultStat;
     [HideInInspector] public float bulletSizeStat;
     
-
 
 
     [HideInInspector] public bool isPaused { get; private set; }
@@ -106,8 +107,6 @@ public class GameManager : MonoBehaviour
         EventManager.enterRoom += EnterRoom;
 
         EventManager.levelClear += LevelClear;
-
-        EventManager.restart += Restart;
         
         curTime = secondsGiven * 100;
 
@@ -143,8 +142,6 @@ public class GameManager : MonoBehaviour
         EventManager.enterRoom -= EnterRoom;
 
         EventManager.levelClear -= LevelClear;
-
-        EventManager.restart -= Restart;
     }
 
 
@@ -158,7 +155,7 @@ public class GameManager : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.Minus))
         {
             Debug.Log("restart");
-            EventManager.restart?.Invoke();
+            _ = Restart();
         }
         #endif
     }
@@ -174,8 +171,13 @@ public class GameManager : MonoBehaviour
         UpdateStats();
     }
 
-    public void Restart()
+    public async Task Restart()
     {
+        Loading(true);
+
+        UiManager.instance.CloseAllMenus();
+        UiManager.instance.CloseSpecialMenus();
+        
         for (int i = 0; i < playerStats.Length; i++)
         {
             playerStats[i] = 0;
@@ -183,14 +185,15 @@ public class GameManager : MonoBehaviour
         StopCombo();
         ResetMods();
         ClearTempMods();
-        isPaused = true;
-        forceLock = false;
-        cameraLock = false;
         score = 0;
         roomScore = 0;
         comboValue = 0;
         curTime = secondsGiven * 100;
         UpdateStats();
+
+        await MapManager.instance.Restart();
+
+        Loading(false);
     }
 
     public void AdvanceLevelCheck()
@@ -208,7 +211,7 @@ public class GameManager : MonoBehaviour
 
     public void EnterRoom()
     {
-        Debug.Log("enter room");
+        // Debug.Log("enter room");
         roomScore = 0;
 
         // EventManager.updateUI?.Invoke();
@@ -349,6 +352,14 @@ public class GameManager : MonoBehaviour
         modScriptsToLock.Clear();
     }
    
+    // When a loading screen is needed, just pauses player and whatnot
+    public void Loading(bool isLoading)
+    {
+        ForceLock(isLoading);
+        isPaused = isLoading;
+        UiManager.instance.LoadingScreen(isLoading);
+    }
+
     #region Combo Stuff
     public void RefreshCombo()
     {
@@ -416,7 +427,7 @@ public class GameManager : MonoBehaviour
         // Reqs to unpause
         if (! isPausing && ! IsActiveUI() && ! MapManager.instance.canLeaveRoom)
         {
-            // Debug.Log("unpause");
+            Debug.Log("unpause");
             isPaused = false;
             CursorLock(true);
             Time.timeScale = 1;
@@ -473,12 +484,6 @@ public class GameManager : MonoBehaviour
     {
         MapManager.instance.canLeaveRoom = true;
         MapManager.instance.OpenMap();
-    }
-
-    // For Button
-    public void ButtonRestart()
-    {
-        EventManager.restart?.Invoke();
     }
 
     public void UpdateStats()

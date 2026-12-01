@@ -202,4 +202,12 @@ public class TimerScript : MonoBehaviour
             CancelInvoke("CountdownTimer");
         }
     }
+
+    public void ForceStop()
+    {
+        countdownTime = SettingsManager.instance.countdownTime;
+        countDownScreen.SetActive(false);
+        CancelInvoke("CountdownTimer");
+        CancelInvoke("UpdateTimer");
+    }
 }

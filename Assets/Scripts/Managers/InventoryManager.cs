@@ -173,6 +173,8 @@ public class InventoryManager : MonoBehaviour
         return false;
     }
 
+    // TODO: make func that gives list of all
+
     // Good for swapping attachment locations
     public int GetAttachmentSlot(Attachment attachment)
     {

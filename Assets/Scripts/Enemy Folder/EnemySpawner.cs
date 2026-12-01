@@ -116,7 +116,7 @@ public class EnemySpawner : MonoBehaviour
         Debug.Log("children length: " + children.Length);
         for (int i = 0; i < children.Length; i++)
         {
-            Debug.Log("child: " + children[i].name);
+            // Debug.Log("child: " + children[i].name);
         }
         // ExitroomCheck();
         if (numberOfSpawnedEnemys >= maxEnemyCount && gameObject.GetComponentsInChildren<Transform>().Length <= 5)

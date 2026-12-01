@@ -72,14 +72,6 @@ public class MapManager : MonoBehaviour
             Destroy(gameObject);
         }
 
-        EventManager.levelClear += LevelClear;
-        EventManager.restart += Restart;
-    }
-
-    void OnDisable()
-    {
-        EventManager.levelClear -= LevelClear;
-        EventManager.restart -= Restart;
     }
 
     private void Start()
@@ -112,13 +104,13 @@ public class MapManager : MonoBehaviour
         }
     }
 
-    public void Restart()
+    public async Task Restart()
     {
         NewMap();
         floorsCleared = 0;
         currnetLvl = 0;
         canLeaveRoom = true;
-        _ = RestartGoToRoom();
+        await RestartGoToRoom();
     }
 
     // Just a copy of the standard function but without event call, pause, etc...
@@ -134,11 +126,10 @@ public class MapManager : MonoBehaviour
         pastRooms.Add(currentRoom);
         NodeAvailability();
         map.SetActive(false);
-        // GameManager.instance.Pause(true);
     }
 
     // Generates new map + sets proper stats (currentLvl)
-    public void LevelClear()
+    public void NextLevel()
     {
         currnetLvl++;
         levelText.text = "Level: " + currnetLvl;
@@ -164,25 +155,16 @@ public class MapManager : MonoBehaviour
     public async Task GoToRoom(Vector2 room)
     {
         GameManager.instance.isSceneChanging = true;
-        // Debug.Log("go to room");
         await SceneManager.LoadSceneAsync((int)roomMap[room]);
-        // Debug.Log("loaded");
         GameManager.instance.isSceneChanging = false;
         currentRoom = room;
         currentRoomType = GetRoomType(room);
         pastRooms.Add(room);
-        // Debug.Log("did past rooms");
         NodeAvailability();
-        // Debug.Log("node availability");
         MapVisibility(!map.activeSelf);
-        // Debug.Log("map visibility");
         canLeaveRoom = false;
-        // Debug.Log("can leave");
         EventManager.enterRoom?.Invoke();
-        // Debug.Log("event");
-        // Debug.Log("go to room call: ");
         GameManager.instance.Pause(false);
-        // Debug.Log("can leave room: " + canLeaveRoom);
     }
 
     private void MakeMap()
