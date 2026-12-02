@@ -285,20 +285,12 @@ public class UiManager : MonoBehaviour
         GameManager.instance.ForceLock(isOpening);
         GameManager.instance.Pause(isOpening);
         GameManager.instance.CursorLock(! isOpening);
-        // Debug.Log("is opening levelmenu: " + isOpening);
-
-        // The math for the display numbers can be a little odd due to the timing of the exit room event is called
-        // Debug.Log("Mathf.CeilToInt(GameManager.instance.roomScore * GameManager.instance.accuracy): " + Mathf.CeilToInt(GameManager.instance.roomScore * GameManager.instance.accuracy));
+        
         int accScore = Mathf.CeilToInt(GameManager.instance.roomScore * GameManager.instance.accuracy);
-        // Debug.Log("GameManager.instance.roomScore.ToString(): " + GameManager.instance.roomScore.ToString());
         roomScoreTextLevel.text = GameManager.instance.roomScore.ToString();
-        // Debug.Log("(GameManager.instance.accuracy * 100).ToString(): " + (GameManager.instance.accuracy * 100).ToString());
         accTextLevel.text = (GameManager.instance.accuracy * 100).ToString() + "%";
-        // Debug.Log("accScore.ToString(): " + accScore.ToString());
         accScoreTextLevel.text = accScore.ToString();
-        // Debug.Log("Mathf.CeilToInt(GameManager.instance.score - accScore).ToString(): " + Mathf.CeilToInt(GameManager.instance.score - accScore).ToString());
         currentScoreTextLevel.text = Mathf.CeilToInt(GameManager.instance.score).ToString();
-        // Debug.Log("GameManager.instance.score.ToString(): " + GameManager.instance.score.ToString());
         totalScoreTextLevel.text = (GameManager.instance.score + accScore).ToString(); 
 
         startRoomTimeTextLevel.text = ConvertTime(GameManager.instance.curTime + timerScript.roomTime);
