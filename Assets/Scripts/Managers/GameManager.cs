@@ -178,22 +178,34 @@ public class GameManager : MonoBehaviour
         UiManager.instance.CloseAllMenus();
         UiManager.instance.CloseSpecialMenus();
         
+        Debug.Log("post menu close");
+        Debug.Log("onto map manager");
+
+        await MapManager.instance.Restart();
+
+        Debug.Log("post map man");
+        
+
         for (int i = 0; i < playerStats.Length; i++)
         {
             playerStats[i] = 0;
         }
         StopCombo();
+        Debug.Log("post combo");
         ResetMods();
+        Debug.Log("post resetMods");
         ClearTempMods();
+        Debug.Log("post stuff");
         score = 0;
         roomScore = 0;
         comboValue = 0;
         curTime = secondsGiven * 100;
         UpdateStats();
+        Debug.Log("post stats");
 
-        await MapManager.instance.Restart();
 
         Loading(false);
+        Debug.Log("loading false");
     }
 
     public void AdvanceLevelCheck()
@@ -333,11 +345,20 @@ public class GameManager : MonoBehaviour
     void ResetMods()
     {
         ClearTempMods();
-        foreach (MonoBehaviour script in modScriptsUnlocked) // meaning all mods that were permanent
+        Debug.Log("half through reset mods");
+        // foreach (MonoBehaviour script in modScriptsUnlocked) // meaning all mods that were permanent
+        // {
+            // if (! script) continue;
+            // modScripts.Add(script);
+            // modScriptsUnlocked.Remove(script); 
+        // }
+        for (int i = 0; i < modScriptsUnlocked.Count; i++)
         {
-           modScripts.Add(script);
-           modScriptsUnlocked.Remove(script); 
+            if (! modScriptsUnlocked[i]) continue;
+            modScripts.Add(modScriptsUnlocked[i]);
+            modScriptsUnlocked.Remove(modScriptsUnlocked[i]); 
         }
+        Debug.Log("end foreach");
     }
 
     public void ClearTempMods()
@@ -353,11 +374,11 @@ public class GameManager : MonoBehaviour
     }
    
     // When a loading screen is needed, just pauses player and whatnot
-    public void Loading(bool isLoading)
+    public void Loading(bool _isLoading)
     {
-        ForceLock(isLoading);
-        isPaused = isLoading;
-        UiManager.instance.LoadingScreen(isLoading);
+        ForceLock(_isLoading);
+        isPaused = _isLoading;
+        UiManager.instance.LoadingScreen(_isLoading);
     }
 
     #region Combo Stuff

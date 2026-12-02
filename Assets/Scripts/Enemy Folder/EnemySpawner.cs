@@ -113,7 +113,7 @@ public class EnemySpawner : MonoBehaviour
     public void Spawn()
     {
         Transform[] children = gameObject.GetComponentsInChildren<Transform>();
-        Debug.Log("children length: " + children.Length);
+        // Debug.Log("children length: " + children.Length);
         for (int i = 0; i < children.Length; i++)
         {
             // Debug.Log("child: " + children[i].name);

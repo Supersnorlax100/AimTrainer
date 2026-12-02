@@ -53,8 +53,22 @@ public class UiManager : MonoBehaviour
     [SerializeField] TMP_Text roomTimeText;
     [SerializeField] TMP_Text totalTimeText;
 
-    [Header("InfoPrompt")]
 
+    [Header("LevelCompletionMenu")]
+    [SerializeField] TMP_Text roomScoreTextLevel;
+    [SerializeField] TMP_Text accTextLevel; 
+    [SerializeField] TMP_Text accScoreTextLevel;
+    [SerializeField] TMP_Text currentScoreTextLevel;
+    [SerializeField] TMP_Text totalScoreTextLevel;
+
+    [Space]
+    
+    [SerializeField] TMP_Text startRoomTimeTextLevel;
+    [SerializeField] TMP_Text roomTimeTextLevel;
+    [SerializeField] TMP_Text totalTimeTextLevel;
+    [SerializeField] TMP_Text levelCompletedTextLevel;
+
+    [Header("InfoPrompt")]
     [SerializeField] GameObject infoPrompt;
     [SerializeField] TMP_Text infoPromptText;
     [Tooltip("How long the info prompt stays on screen")] [SerializeField] float infoPromptTime;
@@ -63,6 +77,7 @@ public class UiManager : MonoBehaviour
     [Space]
     [Space]
 
+    [Header("Death Screen Stats")]
     [SerializeField] TMP_Text finalScoreText;
     [SerializeField] TMP_Text floorsClearedText;
     [SerializeField] TMP_Text finalLevelText;
@@ -268,31 +283,29 @@ public class UiManager : MonoBehaviour
 
         levelCompletionMenu.SetActive(isOpening);
         GameManager.instance.ForceLock(isOpening);
-        GameManager.instance.Pause(true);
+        GameManager.instance.Pause(isOpening);
         GameManager.instance.CursorLock(! isOpening);
-        Debug.Log("is opening levelmenu: " + isOpening);
+        // Debug.Log("is opening levelmenu: " + isOpening);
 
         // The math for the display numbers can be a little odd due to the timing of the exit room event is called
         // Debug.Log("Mathf.CeilToInt(GameManager.instance.roomScore * GameManager.instance.accuracy): " + Mathf.CeilToInt(GameManager.instance.roomScore * GameManager.instance.accuracy));
         int accScore = Mathf.CeilToInt(GameManager.instance.roomScore * GameManager.instance.accuracy);
         // Debug.Log("GameManager.instance.roomScore.ToString(): " + GameManager.instance.roomScore.ToString());
-        roomScoreText.text = GameManager.instance.roomScore.ToString();
+        roomScoreTextLevel.text = GameManager.instance.roomScore.ToString();
         // Debug.Log("(GameManager.instance.accuracy * 100).ToString(): " + (GameManager.instance.accuracy * 100).ToString());
-        accText.text = (GameManager.instance.accuracy * 100).ToString() + "%";
+        accTextLevel.text = (GameManager.instance.accuracy * 100).ToString() + "%";
         // Debug.Log("accScore.ToString(): " + accScore.ToString());
-        accScoreText.text = accScore.ToString();
+        accScoreTextLevel.text = accScore.ToString();
         // Debug.Log("Mathf.CeilToInt(GameManager.instance.score - accScore).ToString(): " + Mathf.CeilToInt(GameManager.instance.score - accScore).ToString());
-        currentScoreText.text = Mathf.CeilToInt(GameManager.instance.score).ToString();
+        currentScoreTextLevel.text = Mathf.CeilToInt(GameManager.instance.score).ToString();
         // Debug.Log("GameManager.instance.score.ToString(): " + GameManager.instance.score.ToString());
-        totalScoreText.text = (GameManager.instance.score + accScore).ToString(); 
+        totalScoreTextLevel.text = (GameManager.instance.score + accScore).ToString(); 
 
-        startRoomTimeText.text = ConvertTime(GameManager.instance.curTime + timerScript.roomTime);
-        roomTimeText.text = ConvertTime(timerScript.roomTime);
-        totalTimeText.text = ConvertTime(GameManager.instance.curTime);
+        startRoomTimeTextLevel.text = ConvertTime(GameManager.instance.curTime + timerScript.roomTime);
+        roomTimeTextLevel.text = ConvertTime(timerScript.roomTime);
+        totalTimeTextLevel.text = ConvertTime(GameManager.instance.curTime);
 
-        // finalScoreText.text = GameManager.instance.score.ToString();
-        // floorsClearedText.text = MapManager.instance.floorsCleared.ToString();
-        // finalLevelText.text = MapManager.instance.currnetLvl.ToString();
+        levelCompletedTextLevel.text = (MapManager.instance.currnetLvl + 1).ToString();
     }
 
     public void EnterRoom()
@@ -359,6 +372,7 @@ public class UiManager : MonoBehaviour
 
     public void NextLevel()
     {
+        LevelCompletionMenu();
         MapManager.instance.NextLevel();
     }
 

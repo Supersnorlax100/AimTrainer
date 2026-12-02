@@ -890,7 +890,7 @@ GameObject:
   - component: {fileID: 7608370222527376672}
   - component: {fileID: 4910963437400047900}
   m_Layer: 5
-  m_Name: MainMenu
+  m_Name: Main Menu
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -998,8 +998,8 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 0}
-        m_TargetAssemblyTypeName: GameManager, Assembly-CSharp
+      - m_Target: {fileID: 832721775486102795}
+        m_TargetAssemblyTypeName: UiManager, Assembly-CSharp
         m_MethodName: ButtonRestart
         m_Mode: 1
         m_Arguments:
@@ -7430,6 +7430,15 @@ MonoBehaviour:
   startRoomTimeText: {fileID: 5523045646548300849}
   roomTimeText: {fileID: 8872895347077100952}
   totalTimeText: {fileID: 5264742980206464212}
+  roomScoreTextLevel: {fileID: 7905507749580571909}
+  accTextLevel: {fileID: 46717729632158081}
+  accScoreTextLevel: {fileID: 1707085517275655281}
+  currentScoreTextLevel: {fileID: 1789617799976259555}
+  totalScoreTextLevel: {fileID: 461949881262074872}
+  startRoomTimeTextLevel: {fileID: 5523045646548300849}
+  roomTimeTextLevel: {fileID: 8872895347077100952}
+  totalTimeTextLevel: {fileID: 5264742980206464212}
+  levelCompletedTextLevel: {fileID: 0}
   infoPrompt: {fileID: 3007355209711786080}
   infoPromptText: {fileID: 5475079172882800978}
   infoPromptTime: 2
@@ -12143,8 +12152,8 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 0}
-        m_TargetAssemblyTypeName: GameManager, Assembly-CSharp
+      - m_Target: {fileID: 832721775486102795}
+        m_TargetAssemblyTypeName: UiManager, Assembly-CSharp
         m_MethodName: ButtonRestart
         m_Mode: 1
         m_Arguments:
@@ -15853,7 +15862,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: New Run
+  m_text: Main Menu
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}

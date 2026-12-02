@@ -110,6 +110,8 @@ public class MapManager : MonoBehaviour
         floorsCleared = 0;
         currnetLvl = 0;
         canLeaveRoom = true;
+        levelText.text = "Level: " + currnetLvl;
+        Debug.Log("onto gotoroom");
         await RestartGoToRoom();
     }
 
@@ -118,7 +120,9 @@ public class MapManager : MonoBehaviour
     {
         Vector2 room = new Vector2(1,-1);
         GameManager.instance.isSceneChanging = true;
+        Debug.Log("load scene");
         await SceneManager.LoadSceneAsync((int)roomMap[room]);
+        Debug.Log("scene loaded");
         GameManager.instance.isSceneChanging = false;
         currentRoom = room;
         currentRoomType = GetRoomType(room);
@@ -126,6 +130,7 @@ public class MapManager : MonoBehaviour
         pastRooms.Add(currentRoom);
         NodeAvailability();
         map.SetActive(false);
+        Debug.Log("map stuff done");
     }
 
     // Generates new map + sets proper stats (currentLvl)
@@ -137,8 +142,9 @@ public class MapManager : MonoBehaviour
         NewMap();
         currentRoom = new Vector2(1,-1);
         pastRooms.Add(currentRoom);
+        canLeaveRoom = true;
         NodeAvailability();
-        MapVisibility(false);
+        MapVisibility(true);
     }
 
     public void ExitRoom() // Called from Game manager from leave room button on room completion menu
