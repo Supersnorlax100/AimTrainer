@@ -235,8 +235,8 @@ public class MapManager : MonoBehaviour
                 if (randNum3 <= eventOdds)
                 {
                     eventOdds -= 5;
-                    // return RoomType.EVENT;
-                    return RoomType.COMBAT;
+                    return RoomType.EVENT;
+                    //return RoomType.COMBAT;
                 }
                 else
                 {
@@ -253,8 +253,8 @@ public class MapManager : MonoBehaviour
             if (randNum3 <= eventOdds)
             {
                 eventOdds -= 5;
-                // return RoomType.EVENT;
-                return RoomType.COMBAT;
+                return RoomType.EVENT;
+                //return RoomType.COMBAT;
             }
             else
             {
