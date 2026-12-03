@@ -1692,6 +1692,14 @@ PrefabInstance:
       propertyPath: secondsGiven
       value: 600
       objectReference: {fileID: 0}
+    - target: {fileID: 7173013880309075657, guid: 85adf90e1a428694aab0a29a4571ab75, type: 3}
+      propertyPath: modScriptsUnlocked.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7173013880309075657, guid: 85adf90e1a428694aab0a29a4571ab75, type: 3}
+      propertyPath: 'modScriptsUnlocked.Array.data[0]'
+      value: 
+      objectReference: {fileID: 360807878505667110, guid: dcaa96ee87a4ea9409a55d7b0a87e578, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

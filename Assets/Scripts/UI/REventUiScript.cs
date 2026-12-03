@@ -11,12 +11,6 @@ public class REventUiScript : MonoBehaviour
     [SerializeField] RoomEvents roomEvents;
     public List<Button> eventButtons = new List<Button>();
 
-
-    private void Start()
-    {
-        makeUi();
-    }
-
     public void makeUi()
     {
         eventText.text = roomEvents.currentEvent.eventText;
@@ -56,20 +50,44 @@ public class REventUiScript : MonoBehaviour
             switch(i+1)
             {
                 case 1:
+                    button.GetComponentInChildren<TextMeshProUGUI>().text = roomEvents.currentEvent.options[i];
+                    if (!roomEvents.CheckAvailability(roomEvents.currentEvent.eventMods[i]))
+                    {
+                        button.GetComponent<Button>().enabled = false;
+                        button.GetComponent<Image>().color = Color.gray;
+                        continue;
+                    }
                     button.GetComponent<Button>().onClick.AddListener(Option1Pressed);
-                    button.GetComponent<TextMeshProUGUI>().text = roomEvents.currentEvent.options[i];
                     break;
                 case 2:
+                    button.GetComponentInChildren<TextMeshProUGUI>().text = roomEvents.currentEvent.options[i];
+                    if (!roomEvents.CheckAvailability(roomEvents.currentEvent.eventMods[i]))
+                    {
+                        button.GetComponent<Button>().enabled = false;
+                        button.GetComponent<Image>().color = Color.gray;
+                        continue;
+                    }
                     button.GetComponent<Button>().onClick.AddListener(Option2Pressed);
-                    button.GetComponent<TextMeshProUGUI>().text = roomEvents.currentEvent.options[i];
                     break;
                 case 3:
+                    button.GetComponentInChildren<TextMeshProUGUI>().text = roomEvents.currentEvent.options[i];
+                    if (!roomEvents.CheckAvailability(roomEvents.currentEvent.eventMods[i]))
+                    {
+                        button.GetComponent<Button>().enabled = false;
+                        button.GetComponent<Image>().color = Color.gray;
+                        continue;
+                    }
                     button.GetComponent<Button>().onClick.AddListener(Option3Pressed);
-                    button.GetComponent<TextMeshProUGUI>().text = roomEvents.currentEvent.options[i];
                     break;
                 case 4:
+                    button.GetComponentInChildren<TextMeshProUGUI>().text = roomEvents.currentEvent.options[i];
+                    if (!roomEvents.CheckAvailability(roomEvents.currentEvent.eventMods[i]))
+                    {
+                        button.GetComponent<Button>().enabled = false;
+                        button.GetComponent<Image>().color = Color.gray;
+                        continue;
+                    }
                     button.GetComponent<Button>().onClick.AddListener(Option4Pressed);
-                    button.GetComponent<TextMeshProUGUI>().text = roomEvents.currentEvent.options[i];
                     break;  
                 default:
                     Debug.LogError(" not the correct nummber of options for events");

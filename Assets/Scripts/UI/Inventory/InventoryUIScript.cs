@@ -95,7 +95,7 @@ public class InventoryUIScript : MonoBehaviour
         time.text = string.Format("{0:00}:{1:00}:{2:00}", minutes, seconds, centiseconds);
         
         // EquipedUI
-        for (int i = 0; i < Enum.GetNames(typeof(AttachmentType)).Length; i++)
+        for (int i = 0; i < Enum.GetNames(typeof(AttachmentType)).Length - 1 ; i++) /* because null value at 0 in enum */
         {
             equipedAttBoxes[i].attachment = InventoryManager.instance.equipedAttachments[i];
             equipedAttBoxes[i].inventoryScript = this;

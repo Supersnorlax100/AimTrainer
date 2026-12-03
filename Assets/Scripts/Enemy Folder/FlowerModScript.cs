@@ -12,6 +12,7 @@ public class FlowerModScript : MonoBehaviour
     float petalSpinSpeed;
     bool petalsSpin;
     int degreasBetweenPetals;
+    bool allPetalsDead;
 
     [SerializeField] int petalRotateVariationMax;
     int petalRotateVariationCurrent;
@@ -74,6 +75,10 @@ public class FlowerModScript : MonoBehaviour
 
     public async void CheckPetals()
     {
+        if (allPetalsDead)
+        {
+            return;
+        }
         await System.Threading.Tasks.Task.Delay(10);
         for (int i = 0; i < petals.Count; i++)
         {
@@ -93,6 +98,7 @@ public class FlowerModScript : MonoBehaviour
         }
         if (petals.Count == 0)
         {
+            allPetalsDead = true;
             GetComponent<EnemyScript>().canGetHit = true;
         }
     }

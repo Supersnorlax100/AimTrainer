@@ -715,7 +715,7 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1464610714}
   m_CullTransparentMesh: 1
---- !u!1 &2002168052
+--- !u!1 &1933369527
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -723,40 +723,60 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 2002168054}
-  - component: {fileID: 2002168053}
+  - component: {fileID: 1933369530}
+  - component: {fileID: 1933369529}
+  - component: {fileID: 1933369528}
   m_Layer: 0
-  m_Name: RoomEventManager
+  m_Name: RoomEventScripts
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &2002168053
+--- !u!114 &1933369528
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2002168052}
+  m_GameObject: {fileID: 1933369527}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4895bf0ee5d362244aadf91060480614, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RoomEvents
-  rEventUiScript: {fileID: 0}
-  avalableEvents: []
+  rEventUiScript: {fileID: 1933369529}
+  avalableEvents:
+  - {fileID: 11400000, guid: 8e9b60b3a664fbe449969ca131fe10e4, type: 2}
   currentEvent: {fileID: 0}
---- !u!4 &2002168054
+--- !u!114 &1933369529
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1933369527}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4d86e3b7926bbd40944f2e5e2d84d37, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::REventUiScript
+  backGroundImage: {fileID: 61636183}
+  eventText: {fileID: 1464610716}
+  eventButtonPrefab: {fileID: 5294633202636909944, guid: 665c512a48d9cf54d89b4057faa24a0a, type: 3}
+  layoutGroup: {fileID: 1079654687}
+  roomEvents: {fileID: 1933369528}
+  eventButtons: []
+--- !u!4 &1933369530
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2002168052}
+  m_GameObject: {fileID: 1933369527}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 959.9999, y: 142.66005, z: 0}
+  m_LocalPosition: {x: 1012.63446, y: 215.35797, z: 354.61383}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -845,4 +865,4 @@ SceneRoots:
   - {fileID: 1190034410}
   - {fileID: 68973050}
   - {fileID: 686836596}
-  - {fileID: 2002168054}
+  - {fileID: 1933369530}

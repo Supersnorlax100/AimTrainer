@@ -68,9 +68,10 @@ public class GameManager : MonoBehaviour
     [HideInInspector] public float roomScore;
     public int score;
 
-    [SerializeField] List<MonoBehaviour> modScripts;
+    public List<MonoBehaviour> modScripts;
     public List<MonoBehaviour> modScriptsUnlocked;
     public List<MonoBehaviour> modScriptsToLock;
+    public List<int> tempModsFloorCount;
 
     public float accuracy; //Calculated by player
 
@@ -218,11 +219,11 @@ public class GameManager : MonoBehaviour
             case RoomType.COMBAT:
                 break;
             case RoomType.MINIBOSS:
-                AddTempMod();
+                AddTempMod(null,1); // when adding a temp mod if it is random have the mod be null and the number of floors be 1.
                 break;
             case RoomType.BOSS:
-                AddPermanentMod();
-                AddTempMod(); 
+                AddPermanentMod(null);
+                AddTempMod(null,1); 
                 break;
             case RoomType.EVENT:
                 break;
@@ -237,34 +238,121 @@ public class GameManager : MonoBehaviour
         #endregion
     }
 
-    
-    void AddPermanentMod()
+    public void RemoveModEveryWear(MonoBehaviour mod)
     {
-        if (modScripts.Count == 0)
+        if (IsModInList(mod))
         {
-            Debug.Log("obtained all mods");
+            if (IsModUnlocked(mod))
+            {
+                modScriptsUnlocked.Remove(mod);
+                int index = modScriptsToLock.IndexOf(mod);
+                tempModsFloorCount.RemoveAt(index);
+                modScriptsToLock.Remove(mod);
+            }
+            modScripts.Remove(mod);
             return;
         }
-        int randomNum = UnityEngine.Random.Range(0, modScripts.Count);
-        modScriptsUnlocked.Add(modScripts[randomNum]);
-        modScripts.Remove(modScripts[randomNum]);
+        if (IsModUnlocked(mod))
+        {
+            modScriptsUnlocked.Remove(mod);
+        }
     }
-    void AddTempMod()
+    public void LockMod(MonoBehaviour mod)
+    {
+        if (IsModInList(mod))
+        {
+            if (IsModUnlocked(mod))
+            {
+                modScriptsUnlocked.Remove(mod);
+                int index = modScriptsToLock.IndexOf(mod);
+                tempModsFloorCount.RemoveAt(index);
+                modScriptsToLock.Remove(mod);
+            }
+        }
+        else
+        {
+            if (IsModUnlocked(mod))
+            {
+                modScripts.Add(mod);
+                modScriptsUnlocked.Remove(mod);
+            }
+        }
+    }
+    public void AddPermanentMod(MonoBehaviour mod)
     {
         if (modScripts.Count == 0)
         {
             Debug.Log("obtained all mods");
             return;
         }
-        int randomNum = Random.Range(0, modScripts.Count);
-        if (! IsModUnlocked(modScripts[randomNum]))
+        if (mod == null)
         {
+            int randomNum = UnityEngine.Random.Range(0, modScripts.Count);
+            if(IsModUnlocked(modScripts[randomNum]))
+            {
+                modScriptsToLock.Remove(modScripts[randomNum]);
+                modScripts.RemoveAt(randomNum);
+                return;
+            }
             modScriptsUnlocked.Add(modScripts[randomNum]);
-            modScriptsToLock.Add(modScripts[randomNum]);
+            modScripts.Remove(modScripts[randomNum]);
+            return;
+        }
+        if (IsModUnlocked(mod))
+        {
+            if (IsModInList(mod))
+            {
+                modScripts.Remove(mod);
+                modScriptsToLock.Remove(mod); 
+            }
+            return;
+        }
+        modScriptsUnlocked.Add(mod);
+        modScripts.Remove(mod);
+        return;
+    }
+    public void AddTempMod(MonoBehaviour mod, int numberOfFloors)
+    {
+        if (numberOfFloors < 1)
+        {
+            numberOfFloors = 1; //number Of Floors has to be at least 1
+        }
+        if (!mod)
+        {
+            if (modScripts.Count == 0)
+            {
+                Debug.Log("obtained all mods");
+                return;
+            }
+            int randomNum = Random.Range(0, modScripts.Count);
+            if (!IsModUnlocked(modScripts[randomNum]))
+            {
+                modScriptsUnlocked.Add(modScripts[randomNum]);
+                modScriptsToLock.Add(modScripts[randomNum]);
+                tempModsFloorCount.Add(numberOfFloors);
+                return;
+            }
+            return; // For Now I have it so that if the mod is unlocked we just do nothing tell me if you ever want this changed
+        }
+        if (!IsModUnlocked(mod))
+        {
+            modScriptsUnlocked.Add(mod);
+            modScriptsToLock.Add(mod);
+            tempModsFloorCount.Add(numberOfFloors);
         }
     }
-
-    bool IsModUnlocked(MonoBehaviour script)
+    public bool IsModInList(MonoBehaviour script)
+    {
+        foreach (MonoBehaviour _script in modScripts)
+        {
+            if (script == _script)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    public bool IsModUnlocked(MonoBehaviour script)
     {
         foreach (MonoBehaviour _script in modScriptsUnlocked)
         {
@@ -319,14 +407,17 @@ public class GameManager : MonoBehaviour
 
     public void GetRidOfTempMods()
     {
-        foreach (MonoBehaviour script in modScriptsToLock)
+        for(int i = 0; i < modScriptsToLock.Count; i++) 
         {
-            if (modScriptsUnlocked.Contains(script))
+            tempModsFloorCount[i]--;
+            if (tempModsFloorCount[i] <= 0)
             {
-                modScriptsUnlocked.Remove(script);
+                modScriptsUnlocked.Remove(modScriptsToLock[i]);
+                modScriptsToLock.Remove(modScriptsToLock[i]);
+                tempModsFloorCount.RemoveAt(i);
+                i--;
             }
         }
-        modScriptsToLock.Clear();
     }
    
     #region Combo Stuff
@@ -403,11 +494,11 @@ public class GameManager : MonoBehaviour
             InvokeRepeating("ComboTimer", 0.01f, 0.01f);
             return;
         }
-        // else if (! isPausing)
-        // {
-        //     // Debug.Log("issue, active ui need false: " + IsActiveUI() + "can leave need false: " + MapManager.instance.canLeaveRoom);
-        //     return;
-        // }
+        else if (!isPausing)
+        {
+             Debug.Log("issue, active ui need false: " + IsActiveUI() + "can leave need false: " + MapManager.instance.canLeaveRoom);
+            //return;
+        }
         // Debug.Log("pause, was trying: " + isPausing);
         isPaused = true;
         // Debug.Log("pause true");

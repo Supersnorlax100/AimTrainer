@@ -18,6 +18,7 @@ public class SlimeScript : MonoBehaviour
             parent = new GameObject("SlimeParent").transform;
             parent.parent = transform.parent.parent;
             transform.parent.parent = parent;
+            parent.AddComponent<SlimeParent>();
         }
         if (firstSlime)
         {
@@ -34,13 +35,15 @@ public class SlimeScript : MonoBehaviour
         }
         // Debug.Log("Ns: "+numberOFSplit);
         // Debug.Log("PL: "+parent.GetComponentsInChildren<Transform>().Length);
-        if (numberOFSplit <= 0 && parent.GetComponentsInChildren<Transform>().Length == 1)
-        {
-            // Debug.Log("Slime has no more splits and no sibling, invoking onEnemyDeath");
-            EventHandeler.onEnemyDeath?.Invoke();
-            Destroy(parent.gameObject);
-            return;
-        }
+
+        //if (numberOFSplit <= 0 && parent.GetComponentsInChildren<Transform>().Length == 1)
+        //{
+        //    // Debug.Log("Slime has no more splits and no sibling, invoking onEnemyDeath");
+        //    EventHandeler.onEnemyDeath?.Invoke();
+        //    Destroy(parent.gameObject);
+        //    return;
+        //}
+
         if (numberOFSplit <= 0)
         {
             return;

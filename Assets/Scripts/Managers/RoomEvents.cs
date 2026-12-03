@@ -4,6 +4,7 @@ using UnityEngine.UI;
 using System.Collections.Generic;
 using UnityEngine.SceneManagement;
 using System.Threading.Tasks;
+using UnityEditor;
 
 public class RoomEvents : MonoBehaviour
 {
@@ -12,62 +13,48 @@ public class RoomEvents : MonoBehaviour
     public EventForRoom currentEvent;
     EventMods currentEventMods;
 
-    public void TriggerOption(int optionNumber)
+    public void Start()
     {
-        Cursor.lockState = CursorLockMode.None;
-        int randomIndex = Random.Range(0, eventList.Count);
-        currentEvent = eventList[randomIndex];
-        GeneratEvent();
+        int ranIntEvent = Random.Range(0, avalableEvents.Count);
+        EventForRoom _currentEvent = new EventForRoom();
+        _currentEvent = avalableEvents[ranIntEvent];
+        currentEvent = _currentEvent;
+        rEventUiScript.makeUi();
     }
 
 
-    void GeneratEvent()
+    public void TriggerOption(int optionNumber)
     {
-        // Debug.Log("a");
-        if (currentEvent != null)
+        optionNumber -= 1;
+        Cursor.lockState = CursorLockMode.None;
+        currentEventMods = currentEvent.eventMods[optionNumber];
+        foreach (EventModifier mod in currentEventMods.eventModifier)
         {
-            eventText.text = currentEvent.eventText;
-            if (currentEvent.backgroundImage != null)
-            {
-                eventImage.sprite = currentEvent.backgroundImage.sprite;
-            }
-            for (int i = 0; i < currentEvent.options.Length; i++)
-            {
-                // Debug.Log("b");
-                if (i == 0)
-                {
-                    // Debug.Log("kahfd");
-                    option1.gameObject.SetActive(true);
-                    option1.GetComponentInChildren<TMP_Text>().text = currentEvent.options[i];
-                }
-                else if (i == 1)
-                {
-                    option2.gameObject.SetActive(true);
-                    option2.GetComponentInChildren<TMP_Text>().text = currentEvent.options[i];
-                }
-                else if (i == 2)
-                {
-                    option3.gameObject.SetActive(true);
-                    option3.GetComponentInChildren<TMP_Text>().text = currentEvent.options[i];
-                }
-            }
+           _ = ApplyMod(mod);
         }
+
     }
 
     async Task ApplyMod(EventModifier mod)
     {
         switch (mod.type)
         {
+            case EventModTypes.Leave:
+                EventHandeler.exitRoom.Invoke();
+                break;
             case EventModTypes.STATS:
+                Debug.Log("stats");
                 if (mod.score)
                 {
+                    Debug.Log("score");
                     if (mod.posNeg)
                     {
-                        GameManager.instance.score += GameManager.instance.score;
+                        Debug.Log("add");
+                        GameManager.instance.score += (int)mod.value;
                     }
                     else
                     {
-                        GameManager.instance.score -= GameManager.instance.score;
+                        GameManager.instance.score -= (int)mod.value;
                         if (GameManager.instance.score < 0)
                         {
                             GameManager.instance.score = 0;
@@ -93,44 +80,37 @@ public class RoomEvents : MonoBehaviour
             case EventModTypes.ITEMS:
                 if (mod.givetake)
                 {
-                    if (mod.random)
+                    if (mod.item == null)
                     {
                         Attachment item = GameManager.instance.CreateAttachment(mod.rarity, mod.itemType);
+                        if (InventoryManager.instance.CheckInventorySlots(item.type) == -1 && InventoryManager.instance.GetEquipedAttachment(item.type) != null)
+                        {
+                            Debug.Log("inventory full");
+                            return;
+                        }
+                        InventoryManager.instance.EquipAttachment(item);
+
                     }
                     else
                     {
-                        if (mod.item == null)
-                        {
-                            Attachment item = GameManager.instance.CreateAttachment(mod.rarity, mod.itemType);
-                            if (InventoryManager.instance.CheckInventorySlots(item.type) == -1 && InventoryManager.instance.GetEquipedAttachment(item.type) != null)
-                            {
-                                Debug.Log("inventory full");
-                                return;
-                            }
-                            InventoryManager.instance.EquipAttachment(item);
-
-                        }
-                        else
-                        {
                             if (InventoryManager.instance.CheckInventorySlots(mod.item.type) == -1 && InventoryManager.instance.GetEquipedAttachment(mod.item.type) != null)
                             {
                                 Debug.Log("inventory full");
                                 return;
                             }
                             InventoryManager.instance.EquipAttachment(mod.item);
-                        }
                     }
                 }
                 else
                 {
-                    if (mod.random)
-                    {
-                        int rand = Random.Range(1, System.Enum.GetValues(typeof(AttachmentType)).Length);
-                        Attachment[] attachments = InventoryManager.instance.GetAttachments((AttachmentType)rand);  // TODO: Make Find Attachment func in InventoryManager and Get all Atchment of one Type and get All attachements of one Rarity, and get All Attachment . , and all thouse with out Equiped to
-                        int ran2 = Random.Range(0, attachments.Length);
-                        Attachment attachment = attachments[ran2];
-                        // TODO: wait till payton finishes the first TODO 
-                    }
+                    //if (mod.random)
+                    //{
+                    //    int rand = Random.Range(1, System.Enum.GetValues(typeof(AttachmentType)).Length);
+                    //    Attachment[] attachments = InventoryManager.instance.GetAttachmentsOfType((AttachmentType)rand);  // TODO: Make Find Attachment func in InventoryManager and Get all Atchment of one Type and get All attachements of one Rarity, and get All Attachment . , and all thouse with out Equiped to
+                    //    int ran2 = Random.Range(0, attachments.Length);
+                    //    Attachment attachment = attachments[ran2];
+                    //    // TODO: wait till payton finishes the first TODO 
+                    //}
 
                 }
                 break;
@@ -140,132 +120,87 @@ public class RoomEvents : MonoBehaviour
                 rEventUiScript.makeUi();
                 break;
             case EventModTypes.EVENTTEXT:
-                rEventUiScript.makeUi();
                 currentEvent.eventText = mod.newEventText;
+                rEventUiScript.makeUi();
                 break;
             case EventModTypes.EVENT:
-                rEventUiScript.makeUi();
                 currentEvent = mod.newEvent;
+                rEventUiScript.makeUi();
                 break;
             case EventModTypes.SCENES:
+                GameManager.instance.isSceneChanging = true;
+
                 await SceneManager.LoadSceneAsync((int)mod.newScene);
+                MapManager.instance.currentRoomType = mod.newScene;
+                GameManager.instance.isSceneChanging = false;
+                EventHandeler.enterRoom.Invoke();
+                GameManager.instance.Pause(false);
                 break;
             case EventModTypes.ENEMYMOD:
+                if (mod.canBeFound && !GameManager.instance.IsModInList(mod.mod) && !GameManager.instance.IsModUnlocked(mod.mod))
+                {
+                    GameManager.instance.modScripts.Add(mod.mod);
+                }
                 if (mod.addTake)
                 {
                     if (mod.perm)
                     {
-                        foreach (MonoBehaviour eMod in GameManager.instance.modScripts)
-                        {
-                            if (eMod.GetType() == mod.mod.GetType())
-                            {
-                                foreach (MonoBehaviour eMod2 in GameManager.instance.modScriptsUnlocked)
-                                {
-                                    if (eMod2.GetType() == mod.mod.GetType())
-                                    {
-                                        foreach (MonoBehaviour eMod3 in GameManager.instance.modScriptsToLock)
-                                        {
-                                            if (eMod3.GetType() == mod.mod.GetType())
-                                            {
-                                                GameManager.instance.modScriptsToLock.Remove(eMod3);
-                                                GameManager.instance.modScripts.Remove(eMod);
-                                                return;
-                                            }
-                                            else
-                                            {
-                                                GameManager.instance.modScripts.Remove(eMod);
-                                                return;
-                                            }
-                                        }
-                                    }
-                                    else
-                                    {
-                                        foreach (MonoBehaviour eMod3 in GameManager.instance.modScriptsToLock)
-                                        {
-                                            if (eMod3.GetType() == mod.mod.GetType())
-                                            {
-                                                GameManager.instance.modScriptsToLock.Remove(eMod3);
-                                                GameManager.instance.modScriptsUnlocked.Add(eMod2);
-                                                GameManager.instance.modScripts.Remove(eMod);
-                                                return;
-                                            }
-                                            else
-                                            {
-                                                GameManager.instance.modScriptsUnlocked.Add(eMod);
-                                                GameManager.instance.modScripts.Remove(eMod);
-                                                return;
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                            else
-                            {
-                                foreach(MonoBehaviour eMod2 in GameManager.instance.modScriptsUnlocked)
-                                {
-                                    if (eMod2.GetType() == mod.mod.GetType())
-                                    {
-                                        foreach (MonoBehaviour eMod3 in GameManager.instance.modScriptsToLock)
-                                        {
-                                            if (eMod3.GetType() == mod.mod.GetType())
-                                            {
-                                                GameManager.instance.modScriptsToLock.Remove(eMod3);
-                                                return;
-                                            }
-                                        }
-                                    }
-                                    else
-                                    {
-                                        foreach (MonoBehaviour eMod3 in GameManager.instance.modScriptsToLock)
-                                        {
-                                            if (eMod3.GetType() == mod.mod.GetType())
-                                            {
-                                                GameManager.instance.modScriptsToLock.Remove(eMod3);
-                                                GameManager.instance.modScriptsUnlocked.Add(mod.mod);
-                                                return;
-                                            }
-                                            else
-                                            {
-                                                GameManager.instance.modScriptsUnlocked.Add(mod.mod);
-                                                return;
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        foreach (MonoBehaviour eMod in GameManager.instance.modScriptsUnlocked)
-                        {
-                            if (eMod.GetType() == mod.mod.GetType())
-                            {
-                                Debug.Log("mod already unlocked");
-                                return;
-                            }
-                        }
-
+                        GameManager.instance.AddPermanentMod(mod.mod);
                     }
                     else
                     {
-                        // TODO: Make a way to trake number of floors they whent up befor taking it away
+                        GameManager.instance.AddTempMod(mod.mod, mod.howManyFlors);
                     }
                 }
                 else
                 {
                     if (mod.perm)
                     {
-
+                        GameManager.instance.RemoveModEveryWear(mod.mod);
                     }
                     else
                     {
-                        // Todo: same as above
+                        GameManager.instance.LockMod(mod.mod);
                     }
 
                 }
                 break;
             case EventModTypes.TIME:
-                // Ask bob how he wants this done.
+                if (mod.timeChangePosNeg)
+                {
+                    GameManager.instance.curTime += (int)mod.timeChange;
+                }
+                else
+                {
+                    GameManager.instance.curTime -= (int)mod.timeChange;
+                }
                 break;
 
         }
+    }
+    public bool CheckAvailability(EventMods eventMods)
+    {
+        foreach (EventModifier mod in eventMods.eventModifier)
+        {
+            if (mod.type == EventModTypes.TIME)
+            {
+                if (!mod.timeChangePosNeg && GameManager.instance.curTime < mod.timeChange)
+                {
+                    return false;
+                }
+            }
+            if (mod.type == EventModTypes.STATS)
+            {
+                if (mod.score)
+                {
+                    if (!mod.posNeg && GameManager.instance.score < mod.value)
+                    {
+                        return false;
+                    }
+                }
+                continue;
+            }
+        }
+        return true;
     }
 }
