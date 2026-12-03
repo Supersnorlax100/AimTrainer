@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using System.Collections.Generic;
-public class REventUiScript : MonoBehaviour
+public class RoomEventUiScript : MonoBehaviour
 {
     public Image backGroundImage;
     public TMP_Text eventText;
@@ -11,15 +11,15 @@ public class REventUiScript : MonoBehaviour
     [SerializeField] RoomEvents roomEvents;
     public List<Button> eventButtons = new List<Button>();
 
-    public void makeUi()
+    public void MakeUi()
     {
         eventText.text = roomEvents.currentEvent.eventText;
         eventButtons.Clear();
         backGroundImage.sprite = roomEvents.currentEvent.backgroundImage;
-        makeOptionsAndAssingLayout();
+        MakeOptionsAndAssingLayout();
     }
 
-    private void makeOptionsAndAssingLayout()
+    private void MakeOptionsAndAssingLayout()
     {
         int numberOfOptions = roomEvents.currentEvent.options.Count;
         GridLayoutGroup layoutGroupComponent = layoutGroup.GetComponent<GridLayoutGroup>();

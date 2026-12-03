@@ -25,6 +25,8 @@ public class TimerScript : MonoBehaviour
     public int countdownTime;
     public int roomTime; // in centiseconds
 
+    bool hasBonusTimeRemaining;
+
     void Awake()
     {
         // EventManager.exitRoom += StoreTime;
@@ -61,7 +63,6 @@ public class TimerScript : MonoBehaviour
         }
         seconds = seconds - (minutes * 60);
        
-        UpdateTimer(); //#TODO: try removing this or moving further down
 
         RoomType _curRoomType = MapManager.instance.currentRoomType;
         if (_curRoomType == RoomType.COMBAT || _curRoomType == RoomType.MINIBOSS || _curRoomType == RoomType.BOSS)
@@ -72,9 +73,15 @@ public class TimerScript : MonoBehaviour
         }
 
         // Sets bonus time values
-        if(GameManager.instance.timeIncreaseStat > 0 || GameManager.instance.timeMultStat >0)
+        if(GameManager.instance.timeIncreaseStat > 0 || GameManager.instance.timeMultStat > 0)
         {
-            int bonusTime = (int)(GameManager.instance.timeIncreaseStat + (GameManager.instance.curTime * (1 + GameManager.instance.timeMultStat)));
+            int bonusTime = Mathf.CeilToInt(GameManager.instance.timeIncreaseStat + (GameManager.instance.curTime * (GameManager.instance.timeMultStat/100)));
+            // Debug.Log("bonus time inc" + Mathf.CeilToInt(GameManager.instance.timeIncreaseStat));
+            Debug.Log("bonus time cur time mult: " + (GameManager.instance.timeMultStat/100));
+            Debug.Log("cur time: " + GameManager.instance.curTime);
+            // Debug.Log("bonus time cur time post mult" + (GameManager.instance.curTime * (1 + GameManager.instance.timeMultStat/100)));
+            Debug.Log("bonus time: " + bonusTime);
+            if (bonusTime > 0) hasBonusTimeRemaining = true;
             if (bonusTime >= 100)
             {
                 bonusSeconds = Mathf.FloorToInt(bonusTime / 100);
@@ -86,6 +93,7 @@ public class TimerScript : MonoBehaviour
             }
             bonusSeconds = bonusSeconds - (bonusMinutes * 60);
         }
+        UpdateTimer();
     }
 
     public void StopTimer()
@@ -108,13 +116,12 @@ public class TimerScript : MonoBehaviour
 
     private void UpdateTimer()
     {
-        if (GameManager.instance.timeIncreaseStat > 0 || GameManager.instance.timeMultStat > 0)
+        
+        if (hasBonusTimeRemaining)
         {
             if (bonusSeconds <= 0 && bonusMinutes <= 0 && bonusCentiseconds <= 0)
             {
-                CancelInvoke("UpdateTimer");
-                EventManager.onPlayerDeath?.Invoke();
-                return;
+                hasBonusTimeRemaining = false;
             }
             if (bonusCentiseconds <= 0)
             {
@@ -135,6 +142,7 @@ public class TimerScript : MonoBehaviour
                 bonusCentiseconds--;
             }
             timerTextUI.text = string.Format("{0:00}:{1:00}:{2:00}", bonusMinutes, bonusSeconds, bonusCentiseconds);
+            timerTextUI.color = Color.green;
         }
         else
         {
@@ -164,6 +172,7 @@ public class TimerScript : MonoBehaviour
             }
             GameManager.instance.curTime--;
             timerTextUI.text = string.Format("{0:00}:{1:00}:{2:00}", minutes, seconds, centiseconds);
+            timerTextUI.color = Color.orangeRed;
         }
         roomTime++;
     }

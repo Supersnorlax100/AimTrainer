@@ -539,18 +539,18 @@ public class GameManager : MonoBehaviour
         // Reqs to unpause
         if (! isPausing && ! IsActiveUI() && ! MapManager.instance.canLeaveRoom)
         {
-            Debug.Log("unpause");
+            // Debug.Log("unpause");
             isPaused = false;
             CursorLock(true);
             Time.timeScale = 1;
             InvokeRepeating("ComboTimer", 0.01f, 0.01f);
             return;
         }
-        else if (!isPausing)
-        {
-             Debug.Log("issue, active ui need false: " + IsActiveUI() + "can leave need false: " + MapManager.instance.canLeaveRoom);
-            //return;
-        }
+        // else if (!isPausing)
+        // {
+        //      Debug.Log("issue, active ui need false: " + IsActiveUI() + "can leave need false: " + MapManager.instance.canLeaveRoom);
+        //     //return;
+        // }
         // Debug.Log("pause, was trying: " + isPausing);
         isPaused = true;
         CancelInvoke("ComboTimer");
@@ -611,7 +611,6 @@ public class GameManager : MonoBehaviour
         timeMultStat = playerStats[8];
         bulletSizeStat = playerStats[9];
 
-        Debug.Log("combo time stat: " + comboTimeStat);
         maxComboTimer = defaultMaxComboTimer + comboTimeStat;
         comboIncrease = defaultComboIncrease + comboIncreaseStat;
         critMult = defaultCritMult + critMultStat;
@@ -642,8 +641,8 @@ public class GameManager : MonoBehaviour
             30% Uncommon
             40% Common
             */
-            Debug.Log("rarity num: " + _rarity);
-            Debug.Log("rarity after sub: " + (_rarity - MapManager.instance.floorsCleared));
+            // Debug.Log("rarity num: " + _rarity);
+            // Debug.Log("rarity after sub: " + (_rarity - MapManager.instance.floorsCleared));
             if (_rarity <= 45 - MapManager.instance.floorsCleared) { _attachment.rarity = Rarity.COMMON; }
             else if (_rarity <= 75 - MapManager.instance.floorsCleared) { _attachment.rarity = Rarity.UNCOMMON; }
             else if (_rarity <= 90 - MapManager.instance.floorsCleared) { _attachment.rarity = Rarity.RARE; }

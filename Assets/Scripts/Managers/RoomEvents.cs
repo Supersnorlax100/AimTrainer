@@ -8,7 +8,7 @@ using UnityEditor;
 
 public class RoomEvents : MonoBehaviour
 {
-    [SerializeField] REventUiScript rEventUiScript;
+    [SerializeField] RoomEventUiScript rEventUiScript;
     public List<EventForRoom> avalableEvents = new List<EventForRoom>();
     public EventForRoom currentEvent;
     EventMods currentEventMods;
@@ -19,7 +19,7 @@ public class RoomEvents : MonoBehaviour
         EventForRoom _currentEvent = new EventForRoom();
         _currentEvent = avalableEvents[ranIntEvent];
         currentEvent = _currentEvent;
-        rEventUiScript.makeUi();
+        rEventUiScript.MakeUi();
     }
 
 
@@ -117,15 +117,15 @@ public class RoomEvents : MonoBehaviour
             case EventModTypes.OPTION:
                 currentEvent.options[mod.optionIndex] = mod.optionText;
                 currentEvent.eventMods[mod.optionIndex] = mod.modifiers;
-                rEventUiScript.makeUi();
+                rEventUiScript.MakeUi();
                 break;
             case EventModTypes.EVENTTEXT:
                 currentEvent.eventText = mod.newEventText;
-                rEventUiScript.makeUi();
+                rEventUiScript.MakeUi();
                 break;
             case EventModTypes.EVENT:
                 currentEvent = mod.newEvent;
-                rEventUiScript.makeUi();
+                rEventUiScript.MakeUi();
                 break;
             case EventModTypes.SCENES:
                 GameManager.instance.isSceneChanging = true;

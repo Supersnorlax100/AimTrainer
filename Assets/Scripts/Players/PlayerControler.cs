@@ -85,6 +85,7 @@ public class PlayerControler : MonoBehaviour
 
     void Shoot()
     {
+        if (GameManager.instance.cameraLock || GameManager.instance.forceLock) return;
 
         gunRay = Camera.main.ScreenPointToRay(Input.mousePosition);
         Debug.DrawRay(gunRay.origin, gunRay.direction * 100f, Color.red, 1f);
