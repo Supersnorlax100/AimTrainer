@@ -4,23 +4,23 @@ using UnityEngine;
 
 public enum Rarity
 {
+    NONE,
     COMMON,
     UNCOMMON,
     RARE,
     EPIC,
-    LEGENDARY,
-    NONE
+    LEGENDARY
 }
 
 public enum AttachmentType
 {
+    NONE,
     Optic,
     Grip,
     Mag,
     Barrel,
     Lazer,
-    Trigger,
-    NONE
+    Trigger
 }
 
 //#TODO: Make bullet size work
