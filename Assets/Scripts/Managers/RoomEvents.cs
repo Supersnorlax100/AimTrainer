@@ -15,9 +15,9 @@ public class RoomEvents : MonoBehaviour
 
     public void Start()
     {
-        int ranIntEvent = Random.Range(0, avalableEvents.Count);
+        int randIntEvent = Random.Range(0, avalableEvents.Count);
         EventForRoom _currentEvent = new EventForRoom();
-        _currentEvent = avalableEvents[ranIntEvent];
+        _currentEvent = avalableEvents[randIntEvent];
         currentEvent = _currentEvent;
         rEventUiScript.MakeUi();
     }
@@ -47,38 +47,23 @@ public class RoomEvents : MonoBehaviour
                 if (mod.score)
                 {
                     Debug.Log("score");
-                    if (mod.posNeg)
+                    GameManager.instance.score += (int)mod.value;
+                    if (GameManager.instance.score < 0)
                     {
-                        Debug.Log("add");
-                        GameManager.instance.score += (int)mod.value;
-                    }
-                    else
-                    {
-                        GameManager.instance.score -= (int)mod.value;
-                        if (GameManager.instance.score < 0)
-                        {
-                            GameManager.instance.score = 0;
-                        }
+                        GameManager.instance.score = 0;
                     }
                 }
                 else
                 {
-                    if (mod.posNeg)
+                    GameManager.instance.playerStats[(int)mod.modifierType] += mod.value;
+                    if (GameManager.instance.playerStats[(int)mod.modifierType] < 0)
                     {
-                        GameManager.instance.playerStats[(int)mod.modifierType] += mod.value;
-                    }
-                    else
-                    {
-                        gameObject.GetComponent<GameManager>().playerStats[(int)mod.modifierType] -= mod.value;
-                        if (GameManager.instance.playerStats[(int)mod.modifierType] < 0)
-                        {
-                            GameManager.instance.playerStats[(int)mod.modifierType] = 0;
-                        }
+                        GameManager.instance.playerStats[(int)mod.modifierType] = 0;
                     }
                 }
                 break;
             case EventModTypes.ITEMS:
-                if (mod.givetake)
+                if (mod.isGiving)
                 {
                     if (mod.item == null)
                     {
@@ -89,7 +74,6 @@ public class RoomEvents : MonoBehaviour
                             return;
                         }
                         InventoryManager.instance.EquipAttachment(item);
-
                     }
                     else
                     {
@@ -111,7 +95,6 @@ public class RoomEvents : MonoBehaviour
                     //    Attachment attachment = attachments[ran2];
                     //    // TODO: wait till payton finishes the first TODO 
                     //}
-
                 }
                 break;
             case EventModTypes.OPTION:
@@ -141,9 +124,9 @@ public class RoomEvents : MonoBehaviour
                 {
                     GameManager.instance.modScripts.Add(mod.mod);
                 }
-                if (mod.addTake)
+                if (mod.isAdding)
                 {
-                    if (mod.perm)
+                    if (mod.isPerm)
                     {
                         GameManager.instance.AddPermanentMod(mod.mod);
                     }
@@ -154,7 +137,7 @@ public class RoomEvents : MonoBehaviour
                 }
                 else
                 {
-                    if (mod.perm)
+                    if (mod.isPerm)
                     {
                         GameManager.instance.RemoveModEveryWear(mod.mod);
                     }
@@ -166,7 +149,7 @@ public class RoomEvents : MonoBehaviour
                 }
                 break;
             case EventModTypes.TIME:
-                if (mod.timeChangePosNeg)
+                if (mod.timeChangeIsPos)
                 {
                     GameManager.instance.curTime += (int)mod.timeChange;
                 }
@@ -184,7 +167,7 @@ public class RoomEvents : MonoBehaviour
         {
             if (mod.type == EventModTypes.TIME)
             {
-                if (!mod.timeChangePosNeg && GameManager.instance.curTime < mod.timeChange)
+                if (!mod.timeChangeIsPos && GameManager.instance.curTime < mod.timeChange)
                 {
                     return false;
                 }
@@ -193,7 +176,8 @@ public class RoomEvents : MonoBehaviour
             {
                 if (mod.score)
                 {
-                    if (!mod.posNeg && GameManager.instance.score < mod.value)
+                    // if the mod value would make the score negative
+                    if (mod.value < 0 && (GameManager.instance.score + mod.value) < 0)
                     {
                         return false;
                     }
