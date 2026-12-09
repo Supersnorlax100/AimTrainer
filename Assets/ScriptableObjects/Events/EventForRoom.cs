@@ -25,10 +25,9 @@ public class EventModifier
     public bool score;
     public ModifierType modifierType;
     public float value;
-    public bool posNeg = true;
     #endregion
     #region ITEMS
-    public bool givetake = true;
+    [Tooltip("isGiving")] public bool isGiving = true;
     public AttachmentType itemType;
     public Rarity rarity;
     public Attachment item;
@@ -50,15 +49,15 @@ public class EventModifier
     public RoomType newScene;
     #endregion
     #region ENEMYMOD
-    public bool addTake;
-    public bool perm;
+    public bool isAdding;
+    public bool isPerm;
     public bool canBeFound;
     public MonoBehaviour mod;
     public int howManyFlors;
     #endregion
     #region TIME
     public float timeChange; //TODO make this value and posNeg
-    public bool timeChangePosNeg;
+    public bool timeChangeIsPos;
     #endregion
 }
 [Serializable]
@@ -136,11 +135,10 @@ public class eventForRoomEditor : Editor
                             modifier.modifierType = (ModifierType)EditorGUILayout.EnumPopup("Modifier Type", modifier.modifierType);
                         }
                         modifier.value = EditorGUILayout.FloatField("Value", modifier.value);
-                        modifier.posNeg = EditorGUILayout.Toggle("Positive/Negative", modifier.posNeg);
                         break;
                     case EventModTypes.ITEMS:
-                        modifier.givetake = EditorGUILayout.Toggle("Give/Take", modifier.givetake);
-                        if (modifier.givetake)
+                        modifier.isGiving = EditorGUILayout.Toggle("Give/Take", modifier.isGiving);
+                        if (modifier.isGiving)
                         {
                             EditorGUILayout.HelpBox("setting rarity or type to none will make it random", MessageType.Info);
                             modifier.itemType = (AttachmentType)EditorGUILayout.EnumPopup("Item Type", modifier.itemType);
@@ -195,29 +193,28 @@ public class eventForRoomEditor : Editor
                         modifier.canBeFound = EditorGUILayout.Toggle("Can be found Now?", modifier.canBeFound);
                         if (!modifier.canBeFound)
                         {
-                            modifier.addTake = EditorGUILayout.Toggle("Add/Take", modifier.addTake);
-                            if (modifier.addTake)
+                            modifier.isAdding = EditorGUILayout.Toggle("Add/Take", modifier.isAdding);
+                            if (modifier.isAdding)
                             {
-                                modifier.perm = EditorGUILayout.Toggle("Permanently added or Taken", modifier.perm);
-                                if (!modifier.perm)
+                                modifier.isPerm = EditorGUILayout.Toggle("Permanently added or Taken", modifier.isPerm);
+                                if (!modifier.isPerm)
                                 {
                                     modifier.howManyFlors = EditorGUILayout.IntField("How many floors till it is Removed?", modifier.howManyFlors);
                                 }
                             }
                             else
                             {
-                                modifier.perm = EditorGUILayout.Toggle("Will make it so that the mod can not be found", modifier.perm);
+                                modifier.isPerm = EditorGUILayout.Toggle("Will make it so that the mod can not be found", modifier.isPerm);
                             }
                         }
                         modifier.mod = (MonoBehaviour)EditorGUILayout.ObjectField("Modifier", modifier.mod, typeof(MonoBehaviour), false);
                         break;
                     case EventModTypes.TIME:
                         modifier.timeChange = EditorGUILayout.FloatField("Time Change Amount", modifier.timeChange);
-                        modifier.timeChangePosNeg = EditorGUILayout.Toggle("Positive/Negative", modifier.timeChangePosNeg);
+                        modifier.timeChangeIsPos = EditorGUILayout.Toggle("Positive/Negative", modifier.timeChangeIsPos);
                         break;
                     default:
                         break;
-
                 }
 
                 if (GUILayout.Button("Remove Modifier"))

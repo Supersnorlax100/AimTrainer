@@ -32,7 +32,6 @@ public class RoomEvents : MonoBehaviour
         {
            _ = ApplyMod(mod);
         }
-
     }
 
     async Task ApplyMod(EventModifier mod)
@@ -161,6 +160,7 @@ public class RoomEvents : MonoBehaviour
 
         }
     }
+
     public bool CheckAvailability(EventMods eventMods)
     {
         foreach (EventModifier mod in eventMods.eventModifier)
