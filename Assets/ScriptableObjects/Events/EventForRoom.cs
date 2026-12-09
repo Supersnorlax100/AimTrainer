@@ -27,7 +27,7 @@ public class EventModifier
     public float value;
     #endregion
     #region ITEMS
-    [Tooltip("isGiving")] public bool isGiving = true;
+    public bool isGiving = true;
     public AttachmentType itemType;
     public Rarity rarity;
     public Attachment item;
@@ -36,14 +36,14 @@ public class EventModifier
     #region OPTION
     public int optionIndex;
     public string optionText;
-    [NonSerialized] public EventMods modifiers;
+    [SerializeReference] public EventMods modifiers;
     public bool markedOut;// ToDo make this shit work.
     #endregion
     #region EVENTTEXT
     public string newEventText;
     #endregion
     #region EVENT
-    [NonSerialized] public EventForRoom newEvent;
+    public EventForRoom newEvent;
     #endregion
     #region SCENES
     public RoomType newScene;
@@ -75,8 +75,9 @@ public class EventForRoom : ScriptableObject
     public List<EventMods> eventMods = new List<EventMods>();
 }
 
+#if UNITY_EDITOR
 [CustomEditor(typeof(EventForRoom))]
-public class eventForRoomEditor : Editor
+public class EventForRoomEditor : Editor
 {
     public override void OnInspectorGUI()
     {
@@ -137,7 +138,7 @@ public class eventForRoomEditor : Editor
                         modifier.value = EditorGUILayout.FloatField("Value", modifier.value);
                         break;
                     case EventModTypes.ITEMS:
-                        modifier.isGiving = EditorGUILayout.Toggle("Give/Take", modifier.isGiving);
+                        modifier.isGiving = EditorGUILayout.Toggle("Is give?", modifier.isGiving);
                         if (modifier.isGiving)
                         {
                             EditorGUILayout.HelpBox("setting rarity or type to none will make it random", MessageType.Info);
@@ -235,3 +236,4 @@ public class eventForRoomEditor : Editor
         }
     }
 }
+#endif
