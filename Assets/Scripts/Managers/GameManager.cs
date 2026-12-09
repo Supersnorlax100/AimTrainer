@@ -77,6 +77,9 @@ public class GameManager : MonoBehaviour
 
     public RunType runType;
 
+
+    int seed;
+    [SerializeField] int seedMax;
     private void Awake()
     {
         if (instance == null)
@@ -88,6 +91,9 @@ public class GameManager : MonoBehaviour
         {
             Destroy(gameObject);
         }
+
+        seed = Random.Range(0, seedMax);
+        Random.InitState(seed);
 
         EventHandeler.onPlayerDeath += PlayerDie;
 
