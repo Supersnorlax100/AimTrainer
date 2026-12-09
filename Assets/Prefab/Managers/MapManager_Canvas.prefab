@@ -143,6 +143,7 @@ MonoBehaviour:
   specalRoomOdds: 5
   shopOdds: 40
   eventOdds: 20
+  levelText: {fileID: 3141894121011809418}
 --- !u!1 &1405500458697413359
 GameObject:
   m_ObjectHideFlags: 0
@@ -382,7 +383,7 @@ GameObject:
   - component: {fileID: 7372107342995782336}
   - component: {fileID: 3141894121011809418}
   m_Layer: 5
-  m_Name: Level
+  m_Name: LevelText
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

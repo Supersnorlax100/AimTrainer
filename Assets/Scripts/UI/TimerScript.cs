@@ -116,7 +116,6 @@ public class TimerScript : MonoBehaviour
 
     private void UpdateTimer()
     {
-        
         if (hasBonusTimeRemaining)
         {
             if (bonusSeconds <= 0 && bonusMinutes <= 0 && bonusCentiseconds <= 0)

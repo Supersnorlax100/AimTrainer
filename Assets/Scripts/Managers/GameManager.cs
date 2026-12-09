@@ -641,13 +641,13 @@ public class GameManager : MonoBehaviour
             30% Uncommon
             40% Common
             */
-            // Debug.Log("rarity num: " + _rarity);
-            // Debug.Log("rarity after sub: " + (_rarity - MapManager.instance.floorsCleared));
-            if (_rarity <= 45 - MapManager.instance.floorsCleared) { _attachment.rarity = Rarity.COMMON; }
-            else if (_rarity <= 75 - MapManager.instance.floorsCleared) { _attachment.rarity = Rarity.UNCOMMON; }
-            else if (_rarity <= 90 - MapManager.instance.floorsCleared) { _attachment.rarity = Rarity.RARE; }
-            else if (_rarity <= 100 - MapManager.instance.floorsCleared) { _attachment.rarity = Rarity.EPIC; }
-            else if (_rarity <= 105 - MapManager.instance.floorsCleared) { _attachment.rarity = Rarity.LEGENDARY; }
+            Debug.Log("rarity num: " + _rarity);
+            Debug.Log("rarity after sub: " + (_rarity + MapManager.instance.currnetLvl));
+            if (_rarity <= 45 - MapManager.instance.floorsCleared) { Debug.Log("rarity"); _attachment.rarity = Rarity.COMMON; }
+            else if (_rarity <= 75 - MapManager.instance.floorsCleared) { Debug.Log("rarity"); _attachment.rarity = Rarity.UNCOMMON; }
+            else if (_rarity <= 90 - MapManager.instance.floorsCleared) { Debug.Log("rarity"); _attachment.rarity = Rarity.RARE; }
+            else if (_rarity <= 100 - MapManager.instance.floorsCleared) { Debug.Log("rarity"); _attachment.rarity = Rarity.EPIC; }
+            else if (_rarity <= 105 - MapManager.instance.floorsCleared) { Debug.Log("rarity"); _attachment.rarity = Rarity.LEGENDARY; }
             else { Debug.LogError("rarity calculation failure"); }
         }
         else

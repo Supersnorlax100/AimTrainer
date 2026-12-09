@@ -266,8 +266,15 @@ public class UiManager : MonoBehaviour
             MapManager.instance.ExitRoom(); //Button function, but called when in ui room since no score or time calc needed
             return;
         }
-        // bool isOpening = !roomCompletionMenu.activeSelf;
-        bool isOpening = true;
+        
+        bool isOpening = !roomCompletionMenu.activeSelf; //TODO: prolly change the way this works
+        if (isOpening && MapManager.instance.currentRoomType == RoomType.BOSS)
+        {
+            Debug.Log("set false");
+            roomCompletionMenu.SetActive(false);
+            return;
+        }
+
         roomCompletionMenu.SetActive(isOpening);
         GameManager.instance.ForceLock(isOpening);
         GameManager.instance.Pause(true);
@@ -295,12 +302,7 @@ public class UiManager : MonoBehaviour
 
     public void LevelCompletionMenu()
     {
-        bool isOpening = true;
-        // bool isOpening = !levelCompletionMenu.activeSelf;
-        if (isOpening && roomCompletionMenu.activeSelf)
-        {
-            roomCompletionMenu.SetActive(false);
-        }
+        bool isOpening = !levelCompletionMenu.activeSelf; //TODO: prolly change the way this works
 
         levelCompletionMenu.SetActive(isOpening);
         GameManager.instance.ForceLock(isOpening);
@@ -387,19 +389,16 @@ public class UiManager : MonoBehaviour
 
     public void NextLevel()
     {
-        CloseAllMenus();
+        LevelCompletionMenu();
         CloseSpecialMenus();
-        // LevelCompletionMenu();
+        CloseAllMenus();
         MapManager.instance.NextLevel();
     }
-
     public void LeaveRoom()
     {
-        // RoomCompletionMenu();
-        CloseAllMenus();
+        RoomCompletionMenu();
         CloseSpecialMenus();
-        GameManager.instance.Pause(false);
-        GameManager.instance.ForceLock(false);
+        CloseAllMenus();
         MapManager.instance.ExitRoom();
     }
 
@@ -465,6 +464,7 @@ public class UiManager : MonoBehaviour
                 seconds = Mathf.FloorToInt(_time/100);
                 centiseconds = _time - (seconds * 100);
             }
+            else centiseconds = _time;
             if (seconds >= 60)
             {
                 minutes = Mathf.FloorToInt(seconds/60);

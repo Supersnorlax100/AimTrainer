@@ -53,9 +53,9 @@ public class EnemySpawner : MonoBehaviour
 
     private void GenerateRandomHealthAndCount()
     {
-        float _randNum = Random.Range(1, 2);
-        maxEnemyCount = Mathf.CeilToInt(maxEnemyCount/(modScripts.Length+1)/_randNum); 
-        float maxHealth = Mathf.Pow(1.3f, Mathf.Clamp(MapManager.instance.currentRoom.y/3, 1, 10))*_randNum;
+        float _randNum = Random.Range(1, 1.5f);
+        maxEnemyCount = Mathf.CeilToInt((maxEnemyCount + MapManager.instance.currnetLvl)/(modScripts.Length+1)*_randNum); 
+        float maxHealth = Mathf.Pow(1.3f, Mathf.Clamp(MapManager.instance.currentRoom.y/3, 1, 10))*_randNum + MapManager.instance.currnetLvl;
         randomHealth = Random.Range(1,maxHealth);
     }
     

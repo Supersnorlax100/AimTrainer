@@ -29,7 +29,7 @@ public class ShopUpgradeScript : MonoBehaviour
         attachmentName.text = attachment.attachmentName;
         priceText.text = attachment.price.ToString();
 
-        background.color = InventoryManager.instance.rarityColors[(int)attachment.rarity];
+        background.color = InventoryManager.instance.rarityColors[(int)attachment.rarity-1];
     }
 
     public void Purchase()
