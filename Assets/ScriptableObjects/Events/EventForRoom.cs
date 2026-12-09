@@ -75,8 +75,9 @@ public class EventForRoom : ScriptableObject
     public List<EventMods> eventMods = new List<EventMods>();
 }
 
+#if UNITY_EDITOR
 [CustomEditor(typeof(EventForRoom))]
-public class eventForRoomEditor : Editor
+public class EventForRoomEditor : Editor
 {
     public override void OnInspectorGUI()
     {
@@ -235,3 +236,4 @@ public class eventForRoomEditor : Editor
         }
     }
 }
+#endif
