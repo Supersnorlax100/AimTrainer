@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -46,17 +47,16 @@ public class MapManager : MonoBehaviour
     [SerializeField] int nodeSpacing;
 
     // Random Room Type
-    Dictionary<RoomType, int> roomTypeOdds = new Dictionary<RoomType, int>()
-    {
-        { RoomType.COMBAT, 65},
-        { RoomType.EVENT, 35},
-        { RoomType.SHOP, 0},
-        { RoomType.MINIBOSS, 0}
-    };
-
-    [SerializeField] int specalRoomOdds = 5; // aka miniBoss and shop
-    [SerializeField] int shopOdds = 70;
-    [SerializeField] int eventOdds = 25;
+    [Header("Change these variables to change generation")]
+    [SerializeField] int miniBossMax;
+    [SerializeField] int miniBossMin;
+    [SerializeField] int shopMax;
+    [SerializeField] int shopMin;
+    [SerializeField] int specalRoomOdds; // aka miniBoss and shop
+    [SerializeField] int shopOdds;
+    [SerializeField] int eventOdds;
+    int numberOfMiniBosses;
+    int numberOfShops;
 
     private void Awake()
     {
@@ -193,6 +193,11 @@ public class MapManager : MonoBehaviour
                 GenerateMapNode(roomPosition);
             }
         }
+        if(numberOfMiniBosses< miniBossMin || numberOfShops < shopMin)
+        {
+            NewMap();
+            return;
+        }
         // Home Node
         Vector2 _roomPosition = new Vector2(1, -1);
         RoomType roomType = RoomType.HOME;
@@ -218,51 +223,48 @@ public class MapManager : MonoBehaviour
 
     RoomType GenerateRoomType(Vector2 roomPos)
     {
-        if (roomPos.y != 0)
+        if (roomPos.y == 0)
         {
-            int randNum1 = Random.Range(0, 101);
-            if (randNum1 <= specalRoomOdds)
+            return RoomType.COMBAT;
+        }
+        int randNum1 = Random.Range(0, 101);
+        if (randNum1 <= specalRoomOdds)
+        {
+            specalRoomOdds -= 3;
+            int randNum2 = Random.Range(0, 101);
+            if (randNum2 <= shopOdds && !NeighboursAreShops(roomPos) && numberOfShops < shopMax)
             {
-                specalRoomOdds -= 3;
-                int randNum2 = Random.Range(0, 101);
-                if (randNum2 <= shopOdds)
-                {
-                    shopOdds -= 5;
-                    return RoomType.SHOP;
-                }
-                else
-                {
-                    shopOdds += 5;
-                    return RoomType.MINIBOSS;
-                }
+                numberOfShops++;
+                shopOdds -= 5;
+                return RoomType.SHOP;
+            }
+            if(!NeighboursAreMiniBooses(roomPos) && numberOfMiniBosses < miniBossMax)
+            {
+                numberOfMiniBosses++;
+                shopOdds += 5;
+                return RoomType.MINIBOSS;
+            }
+            specalRoomOdds += 1;
+            int randNum3 = Random.Range(0, 101);
+            if (randNum3 <= eventOdds && !NeighboursAreEvents(roomPos))
+            {
+                eventOdds -= 5;
+                return RoomType.EVENT;
             }
             else
             {
-                specalRoomOdds += 1;
-                int randNum3 = Random.Range(0, 101);
-                if (randNum3 <= eventOdds)
-                {
-                    eventOdds -= 5;
-                    return RoomType.EVENT;
-                    //return RoomType.COMBAT;
-                }
-                else
-                {
-                    eventOdds += 1;
-                    return RoomType.COMBAT;
-                }
+                eventOdds += 1;
+                return RoomType.COMBAT;
             }
         }
-
         else
         {
             specalRoomOdds += 1;
             int randNum3 = Random.Range(0, 101);
-            if (randNum3 <= eventOdds)
+            if (randNum3 <= eventOdds && !NeighboursAreEvents(roomPos))
             {
                 eventOdds -= 5;
                 return RoomType.EVENT;
-                //return RoomType.COMBAT;
             }
             else
             {
@@ -271,6 +273,55 @@ public class MapManager : MonoBehaviour
             }
         }
     } 
+
+    bool NeighboursAreShops(Vector2 roomPos)
+    {
+        List<RoomType> tempNeighboursList = GetNeighboursRoomType(roomPos);
+        foreach (RoomType neighbourRoomType in tempNeighboursList)
+        {
+            if (neighbourRoomType == RoomType.SHOP)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    bool NeighboursAreMiniBooses(Vector2 roomPos)
+    {
+        List<RoomType> tempNeighboursList = GetNeighboursRoomType(roomPos);
+        foreach (RoomType neighbourRoomType in tempNeighboursList)
+        {
+            if (neighbourRoomType == RoomType.MINIBOSS)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    bool NeighboursAreEvents(Vector2 roomPos)
+    {
+        List<RoomType> tempNeighboursList = GetNeighboursRoomType(roomPos);
+        foreach (RoomType neighbourRoomType in tempNeighboursList)
+        {
+            if (neighbourRoomType == RoomType.EVENT)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    List<RoomType> GetNeighboursRoomType(Vector2 roomPos) // this only gives four values max because I'm only planing to call it when I am generating a map and those would be they only one generated that I would need to look at/=.
+    {
+        List<RoomType> neighboursRoomTypes = new List<RoomType>();
+        if (roomMap.ContainsKey(new Vector2(roomPos.x - 1, roomPos.y)))neighboursRoomTypes.Add(GetRoomType(new Vector2(roomPos.x - 1, roomPos.y)));
+        if (roomMap.ContainsKey(new Vector2(roomPos.x - 1, roomPos.y - 1))) neighboursRoomTypes.Add(GetRoomType(new Vector2(roomPos.x - 1, roomPos.y - 1)));
+        if (roomMap.ContainsKey(new Vector2(roomPos.x, roomPos.y - 1))) neighboursRoomTypes.Add(GetRoomType(new Vector2(roomPos.x, roomPos.y - 1)));
+        if (roomMap.ContainsKey(new Vector2(roomPos.x + 1, roomPos.y - 1))) neighboursRoomTypes.Add(GetRoomType(new Vector2(roomPos.x + 1, roomPos.y - 1)));
+        return neighboursRoomTypes;
+    }
 
     public Sprite GetRoomSprite(Vector2 roomPosition)
     {
@@ -324,6 +375,8 @@ public class MapManager : MonoBehaviour
 
     void NewMap()
     {
+        numberOfMiniBosses = 0;
+        numberOfShops = 0;
         roomMap.Clear();
         pastRooms.Clear();
         foreach (GameObject node in nodeMap.Values)
