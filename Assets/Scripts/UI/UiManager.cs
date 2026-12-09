@@ -21,6 +21,7 @@ public class UiManager : MonoBehaviour
     [SerializeField] GameObject inventoryMenu;
     public GameObject roomCompletionMenu; // Needs to be public since activeSelf is used on it for a ui check (like the map in a way)
     public GameObject levelCompletionMenu; // Same as room completion but for when beating a level
+    public GameObject winScreen; // Functions like completion menus but displays death screen stats
 
     [Space]    
     [Space]    
@@ -81,6 +82,11 @@ public class UiManager : MonoBehaviour
     [SerializeField] TMP_Text finalScoreText;
     [SerializeField] TMP_Text floorsClearedText;
     [SerializeField] TMP_Text finalLevelText;
+
+    [Header("Win Screen Stats")]
+    [SerializeField] TMP_Text finalScoreTextWin;
+    [SerializeField] TMP_Text floorsClearedTextWin;
+    [SerializeField] TMP_Text finalLevelTextWin;
 
     [HideInInspector] public MainMenuScript mainMenuScript; //Assigned by mainMenuScript
     int infoPromptTimerID;
@@ -239,6 +245,19 @@ public class UiManager : MonoBehaviour
         finalLevelText.text = MapManager.instance.currnetLvl.ToString();
     }
 
+    public void ActivateWinScreen()
+    {
+        deathScreen.SetActive(true); 
+        scoreAndAccuracyText.gameObject.SetActive(false);
+        CombatUI(false);
+        CloseAllMenus();
+        GameManager.instance.Pause(true);
+        GameManager.instance.ForceLock(true);
+        finalScoreText.text = GameManager.instance.score.ToString();
+        floorsClearedText.text = MapManager.instance.floorsCleared.ToString();
+        finalLevelText.text = MapManager.instance.currnetLvl.ToString();
+    }
+
     // This happens for exit room when not ui, and then has a button that the player can press to open the map, etc... for the rest of the functionality
     public void RoomCompletionMenu()
     {
@@ -247,7 +266,8 @@ public class UiManager : MonoBehaviour
             MapManager.instance.ExitRoom(); //Button function, but called when in ui room since no score or time calc needed
             return;
         }
-        bool isOpening = !roomCompletionMenu.activeSelf;
+        // bool isOpening = !roomCompletionMenu.activeSelf;
+        bool isOpening = true;
         roomCompletionMenu.SetActive(isOpening);
         GameManager.instance.ForceLock(isOpening);
         GameManager.instance.Pause(true);
@@ -275,7 +295,8 @@ public class UiManager : MonoBehaviour
 
     public void LevelCompletionMenu()
     {
-        bool isOpening = !levelCompletionMenu.activeSelf;
+        bool isOpening = true;
+        // bool isOpening = !levelCompletionMenu.activeSelf;
         if (isOpening && roomCompletionMenu.activeSelf)
         {
             roomCompletionMenu.SetActive(false);
@@ -323,9 +344,11 @@ public class UiManager : MonoBehaviour
     public void CloseSpecialMenus()
     {
         deathScreen.SetActive(false);
+        winScreen.SetActive(false);
         infoPrompt.SetActive(false);
         timerScript.ForceStop();
         roomCompletionMenu.SetActive(false);
+        levelCompletionMenu.SetActive(false);
     }
 
     public void InfoPrompt(bool isVisible, string infoText)
@@ -364,8 +387,20 @@ public class UiManager : MonoBehaviour
 
     public void NextLevel()
     {
-        LevelCompletionMenu();
+        CloseAllMenus();
+        CloseSpecialMenus();
+        // LevelCompletionMenu();
         MapManager.instance.NextLevel();
+    }
+
+    public void LeaveRoom()
+    {
+        // RoomCompletionMenu();
+        CloseAllMenus();
+        CloseSpecialMenus();
+        GameManager.instance.Pause(false);
+        GameManager.instance.ForceLock(false);
+        MapManager.instance.ExitRoom();
     }
 
     public void PauseMenuClose()
@@ -373,11 +408,6 @@ public class UiManager : MonoBehaviour
         MenuOpen(pauseMenu, false, false);
     }
 
-    public void LeaveRoom()
-    {
-        RoomCompletionMenu();
-        MapManager.instance.ExitRoom();
-    }
 
     public void Back()
     {
