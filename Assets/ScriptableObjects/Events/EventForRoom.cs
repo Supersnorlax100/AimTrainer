@@ -95,6 +95,8 @@ public class EventForRoomEditor : Editor
         };
 
         var script = (EventForRoom)target;
+
+        Undo.RecordObject(script, "Modify EventForRoom");
         script.backgroundImage = (Sprite)EditorGUILayout.ObjectField("Background Image", script.backgroundImage, typeof(Sprite), false);
         script.eventText = EditorGUILayout.TextField("Event Text", script.eventText);
         EditorGUILayout.Space(10);
@@ -172,7 +174,7 @@ public class EventForRoomEditor : Editor
                             }
                             EditorGUILayout.EndHorizontal();
                             var modifierModifiers = modifier.modifiers.eventModifier[k];
-                            modifierModifiers.type = (EventModTypes)EditorGUILayout.EnumPopup("Type", modifier.type);
+                            modifierModifiers.type = (EventModTypes)EditorGUILayout.EnumPopup("Type", modifierModifiers.type);
                             // You can add more fields here based on the type of modifier
                         }
                         if (GUILayout.Button("Add Modifier"))
@@ -233,6 +235,10 @@ public class EventForRoomEditor : Editor
                 script.eventMods.RemoveAt(i);
             }
             EditorGUILayout.EndVertical();
+        }
+        if (GUI.changed)
+        {
+            EditorUtility.SetDirty(script);
         }
     }
 }

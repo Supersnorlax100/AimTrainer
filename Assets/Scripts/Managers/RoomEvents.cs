@@ -16,7 +16,7 @@ public class RoomEvents : MonoBehaviour
     public void Start()
     {
         int randIntEvent = Random.Range(0, avalableEvents.Count);
-        EventForRoom _currentEvent = new EventForRoom();
+        EventForRoom _currentEvent = ScriptableObject.CreateInstance<EventForRoom>();
         _currentEvent = avalableEvents[randIntEvent];
         currentEvent = _currentEvent;
         rEventUiScript.MakeUi();

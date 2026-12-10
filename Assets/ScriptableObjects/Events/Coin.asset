@@ -16,8 +16,60 @@ MonoBehaviour:
   eventText: pick up coin
   options:
   - New Option
+  - New Option
   eventMods:
-  - eventModifier: []
+  - eventModifier:
+    - type: 0
+      score: 0
+      modifierType: 0
+      value: 0
+      isGiving: 1
+      itemType: 0
+      rarity: 0
+      item: {fileID: 0}
+      RandomEquiped: 0
+      optionIndex: 0
+      optionText: 
+      modifiers:
+        rid: -2
+      markedOut: 0
+      newEventText: 
+      newEvent: {fileID: 0}
+      newScene: 0
+      isAdding: 0
+      isPerm: 0
+      canBeFound: 0
+      mod: {fileID: 0}
+      howManyFlors: 0
+      timeChange: 0
+      timeChangeIsPos: 0
+  - eventModifier:
+    - type: 8
+      score: 0
+      modifierType: 0
+      value: 0
+      isGiving: 1
+      itemType: 0
+      rarity: 0
+      item: {fileID: 0}
+      RandomEquiped: 0
+      optionIndex: 0
+      optionText: 
+      modifiers:
+        rid: -2
+      markedOut: 0
+      newEventText: 
+      newEvent: {fileID: 0}
+      newScene: 0
+      isAdding: 0
+      isPerm: 0
+      canBeFound: 0
+      mod: {fileID: 0}
+      howManyFlors: 0
+      timeChange: 0
+      timeChangeIsPos: 0
   references:
     version: 2
-    RefIds: []
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }

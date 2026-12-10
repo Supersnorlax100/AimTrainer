@@ -747,7 +747,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RoomEvents
   rEventUiScript: {fileID: 1933369529}
   avalableEvents:
-  - {fileID: 11400000, guid: 6fedcb770a51bfd47ad839a982d0d170, type: 2}
+  - {fileID: 11400000, guid: 78b214171e8081340a66478107177270, type: 2}
   currentEvent: {fileID: 0}
 --- !u!114 &1933369529
 MonoBehaviour:
