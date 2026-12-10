@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-public enum Rarity
+public enum Rarity // remember to subtract 1 when casting this to an int and messing with attachments
 {
     NONE,
     COMMON,
@@ -12,7 +12,7 @@ public enum Rarity
     LEGENDARY
 }
 
-public enum AttachmentType
+public enum AttachmentType // remember to subtract 1 when casting this to an int and messing with attachments
 {
     NONE,
     Optic,

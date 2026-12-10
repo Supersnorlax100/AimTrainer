@@ -1,4 +1,5 @@
 using System;
+using System.Threading.Tasks;
 using TMPro;
 using UnityEngine;
 
@@ -31,19 +32,6 @@ public class InventoryUIScript : MonoBehaviour
 
     bool madeLists;
 
-    void Start()
-    {
-        int j = 0;
-        for (int i = 0; i < itemBoxes.Length; i++)
-        {
-            attachmentSlots[j,0] = itemBoxes[i];
-            i++;
-            attachmentSlots[j,1] = itemBoxes[i];
-            j++;
-        }
-        madeLists = true;
-    }
-
     void Update()
     {
         if (hovereredAtt && Input.GetKeyDown("t"))
@@ -57,6 +45,27 @@ public class InventoryUIScript : MonoBehaviour
     void OnEnable()
     {
         if (madeLists) UpdateUI();
+    }
+
+    public void MakeLists()
+    {
+        int j = 0;
+        for (int i = 0; i < itemBoxes.Length; i++)
+        {
+            attachmentSlots[j,0] = itemBoxes[i];
+            i++;
+            attachmentSlots[j,1] = itemBoxes[i];
+            j++;
+        }
+        madeLists = true;
+    }
+
+    public void AutoHide()
+    {
+        MakeLists();
+        UpdateUI();
+        // other versions may want to wait a frame before hiding
+        gameObject.SetActive(false);
     }
 
     public void EquipAttachment(Attachment attachment)
@@ -95,7 +104,7 @@ public class InventoryUIScript : MonoBehaviour
         time.text = string.Format("{0:00}:{1:00}:{2:00}", minutes, seconds, centiseconds);
         
         // EquipedUI
-        for (int i = 0; i < Enum.GetNames(typeof(AttachmentType)).Length - 1 ; i++) /* because null value at 0 in enum */
+        for (int i = 0; i < Enum.GetNames(typeof(AttachmentType)).Length - 1 ; i++) // because null value at 0 in enum
         {
             equipedAttBoxes[i].attachment = InventoryManager.instance.equipedAttachments[i];
             equipedAttBoxes[i].inventoryScript = this;
@@ -103,10 +112,11 @@ public class InventoryUIScript : MonoBehaviour
         }
 
         // Attachment Slots
-        for (int i = 0; i < attachmentSlots?.GetLength(0); i++)
+        for (int i = 1; i < attachmentSlots?.GetLength(0) + 1; i++)
         {
-            attachmentSlots[i, 0].attachment = InventoryManager.instance.GetAttachmentsOfType((AttachmentType)i)[0];
-            attachmentSlots[i, 1].attachment = InventoryManager.instance.GetAttachmentsOfType((AttachmentType)i)[1];
+            if ((AttachmentType)i == AttachmentType.NONE) continue; // Insurance
+            attachmentSlots[i-1, 0].attachment = InventoryManager.instance.GetAttachmentsOfType((AttachmentType)i)[0];
+            attachmentSlots[i-1, 1].attachment = InventoryManager.instance.GetAttachmentsOfType((AttachmentType)i)[1];
         }
         foreach (ItemBoxScript itemBox in attachmentSlots)
         {
@@ -154,12 +164,12 @@ public class InventoryUIScript : MonoBehaviour
             }
             else hoveredAttStats[i].text = "+" + curMod.value.ToString() + " " + curMod.type.ToString();
         }
-        Attachment equipedAtt = InventoryManager.instance.equipedAttachments[(int)attachment.type];
+        Attachment equipedAtt = InventoryManager.instance.equipedAttachments[(int)attachment.type-1];
         if (equipedAtt == null)
         {
             return;
         }
-        for (int i = 0; i < InventoryManager.instance.equipedAttachments[(int)attachment.type].modifiers.Count; i++)
+        for (int i = 0; i < InventoryManager.instance.equipedAttachments[(int)attachment.type-1].modifiers.Count; i++)
         {
             
             Modifier curMod = equipedAtt.modifiers[i];
@@ -172,7 +182,7 @@ public class InventoryUIScript : MonoBehaviour
             // These ifs add the + or - green/red for the att that is being hovered compared to the equiped
             if (attachment.modifiers[i].value == curMod.value)
             {
-                Debug.Log("equal");
+                // Debug.Log("equal");
                 return;
             }
             if (attachment.modifiers[i].value > curMod.value)

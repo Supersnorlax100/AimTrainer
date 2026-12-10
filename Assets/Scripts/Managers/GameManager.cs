@@ -166,7 +166,7 @@ public class GameManager : MonoBehaviour
         Pause(true);
         foreach (GameObject obj in GameObject.FindGameObjectsWithTag("AutoHide"))
         {
-            obj.SetActive(false);
+            obj.GetComponent<MonoBehaviour>()?.Invoke("AutoHide", 0); // Eg: inventoryUiScript
         }
 
         UpdateStats();
@@ -624,11 +624,11 @@ public class GameManager : MonoBehaviour
         Attachment _attachment = null;
         if (type == AttachmentType.NONE)
         {
-            _attachment = Instantiate(GameManager.instance.attachmentPool[Random.Range(0, GameManager.instance.attachmentPool.Length)]);
+            _attachment = Instantiate(attachmentPool[Random.Range(0, attachmentPool.Length)]);
         }
         else
         {
-            _attachment = Instantiate(GameManager.instance.attachmentPool[(int)type]);
+            _attachment = Instantiate(attachmentPool[(int)type-1]);
         }
 
         if (rarity == Rarity.NONE)

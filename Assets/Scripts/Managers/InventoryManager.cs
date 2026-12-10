@@ -31,11 +31,12 @@ public class InventoryManager : MonoBehaviour
         {
             Destroy(gameObject);
         }
-        for (int i = 0; i < Enum.GetNames(typeof(AttachmentType)).Length; i++)
+        for (int i = 1; i < Enum.GetNames(typeof(AttachmentType)).Length; i++)
         {
+            if((AttachmentType)i == AttachmentType.NONE) continue; // Insurance
             inventory.Add((AttachmentType)i, new Attachment[]{null,null});
         }
-        equipedAttachments = new Attachment[Enum.GetNames(typeof(AttachmentType)).Length];
+        equipedAttachments = new Attachment[Enum.GetNames(typeof(AttachmentType)).Length-1];
     }
 
     public bool IsModTypePercentage(ModifierType modType)
@@ -61,24 +62,25 @@ public class InventoryManager : MonoBehaviour
 
     public void EquipAttachment(Attachment attachment)
     {
-        Attachment curEquiped = equipedAttachments[(int)attachment.type];
+        // Debug.Log("type: " + attachment.type + " to int: " + (int)attachment.type);
+        Attachment curEquiped = equipedAttachments[(int)attachment.type-1];
         if (GetAttachmentSlot(attachment) == -1) // if being equiped from not an item slot (on purchase)
         {
-            Debug.Log("outside inventory");
+            // Debug.Log("outside inventory");
             if (curEquiped)
             {
-                Debug.Log("something is cur equiped");
+                // Debug.Log("something is cur equiped");
                 AddAttachment(curEquiped); 
                 UpdateStats(curEquiped, false);
             }
-            Debug.Log("equiping new");
-            equipedAttachments[(int)attachment.type] = attachment;
+            // Debug.Log("equiping new");
+            equipedAttachments[(int)attachment.type-1] = attachment;
             UpdateStats(attachment, true);
             return;
         }
-        Debug.Log("inside inventory");
+        // Debug.Log("inside inventory");
         Attachment toEquip = attachment;
-        equipedAttachments[(int)attachment.type] = toEquip;
+        equipedAttachments[(int)attachment.type-1] = toEquip;
         inventory[attachment.type][GetAttachmentSlot(attachment)] = null;
         inventory[attachment.type][CheckInventorySlots(attachment.type)] = curEquiped;
         UpdateStats(attachment, true);
@@ -87,8 +89,9 @@ public class InventoryManager : MonoBehaviour
 
     public void CycleInventory()
     {
-        for (int i = 0; i < Enum.GetNames(typeof(AttachmentType)).Length; i++)
+        for (int i = 1; i < Enum.GetNames(typeof(AttachmentType)).Length; i++)
         {
+            if ((AttachmentType)i == AttachmentType.NONE) continue; // Insurance
             Attachment _att1 = inventory[(AttachmentType)i][0];
             Attachment _att2 = inventory[(AttachmentType)i][1];
             if (! _att1)
@@ -110,7 +113,7 @@ public class InventoryManager : MonoBehaviour
         if (freeSlot > -1 && freeSlot < 2)
         {
             Debug.Log("free slot: " + freeSlot.ToString());
-            equipedAttachments[(int)attachment.type] = null;
+            equipedAttachments[(int)attachment.type-1] = null;
             AddAttachment(attachment);
             UpdateStats(attachment, false);
         }
@@ -118,11 +121,12 @@ public class InventoryManager : MonoBehaviour
         {
             EquipAttachment(inventory[attachment.type][0]);
         }
+        // DebugInventory();
     }
 
     public Attachment GetEquipedAttachment(AttachmentType attachmentType)
     {
-        return equipedAttachments[(int)attachmentType];
+        return equipedAttachments[(int)attachmentType-1];
     }
 
     public Attachment[] GetAttachmentsOfType(AttachmentType attachmentType)
@@ -178,6 +182,7 @@ public class InventoryManager : MonoBehaviour
     // Good for swapping attachment locations
     public int GetAttachmentSlot(Attachment attachment)
     {
+        if (attachment.type == AttachmentType.NONE) Debug.LogError("attempting to find attachment of type none, type: " + attachment.type);
         for (int i = 0; i < inventory[attachment.type].Length; i++)
         {
             if (inventory[attachment.type][i] == attachment) return i;
@@ -189,25 +194,35 @@ public class InventoryManager : MonoBehaviour
     // return 2 if equip is empty
     public int CheckInventorySlots(AttachmentType attachmentType)
     {
+        if (attachmentType == AttachmentType.NONE) Debug.LogError("This attachment has type None, type: " + attachmentType);
         if (! inventory[attachmentType][0]) return 0;
         else if (! inventory[attachmentType][1]) return 1;
-        else if (! equipedAttachments[(int)attachmentType]) return 2;
+        else if (! equipedAttachments[(int)attachmentType-1]) return 2;
         
         return -1;
     }
 
     public void DebugInventory()
     {
-        for (int i = 0; i < inventory.Count; i++)
+        Debug.Log("inventory..........:     ");
+        for (int i = 1; i < inventory.Count + 1; i++)
         {
-            if (inventory[(AttachmentType)i][0])    Debug.Log((AttachmentType)i + " 0: " + inventory[(AttachmentType)i][0].id);
-            if (inventory[(AttachmentType)i][1])    Debug.Log((AttachmentType)i + " 1: " + inventory[(AttachmentType)i][1].id);
+            AttachmentType type = (AttachmentType)i; // Insurance
+            if (type == AttachmentType.NONE) continue;
+            if (inventory[type][0])
+                Debug.Log("Type: " + type + " Slot 0: " + inventory[type][0].rarity + "mod 1 stat: " + inventory[type][0].modifiers[0].value);
+            else
+                Debug.Log("Type: " + type + " Slot 0 is empty");
+            if (inventory[type][1])
+                Debug.Log("Type: " + type + " Slot 1: " + inventory[type][1].rarity + "mod 1 stat: " + inventory[type][1].modifiers[1].value);
+            else
+                Debug.Log("Type: " + type + " Slot 1 is empty");
         }
     }
 
     public void UpdateStats(Attachment attachment, bool isEquiping)
     {
-        Debug.Log("Update stats");
+        // Debug.Log("Update stats");
         if (isEquiping)
         {
             for (int i = 0; i < attachment.modifiers.Count; i++)
@@ -227,6 +242,7 @@ public class InventoryManager : MonoBehaviour
 
     public void DeleteAttachment(Attachment attachment)
     {
+        if (attachment.type == AttachmentType.NONE) Debug.LogError("This attachment has type None, type: " + attachment.type);
         if (IsInventoryAttachment(attachment))
         {
             int slot = GetAttachmentSlot(attachment);

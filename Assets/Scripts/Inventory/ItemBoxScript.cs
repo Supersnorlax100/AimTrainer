@@ -23,7 +23,7 @@ public class ItemBoxScript : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         if (attImageContainer.GetComponentsInChildren<Transform>().Length > 1)
         {
             GameObject curAttImage = attImageContainer.GetComponentsInChildren<Transform>()[1].gameObject;
-            Debug.Log("cur att image name: " + curAttImage.name);
+            // Debug.Log("cur att image name: " + curAttImage.name);
             Destroy(curAttImage);
             attRarityImage = null;
         }
@@ -31,12 +31,12 @@ public class ItemBoxScript : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         
         if (attachment.type == AttachmentType.Grip)
         {
-            Instantiate(inventoryScript.gripImages[(int)attachment.rarity], attImageContainer.transform);
+            Instantiate(inventoryScript.gripImages[(int)attachment.rarity-1], attImageContainer.transform);
             return;   
         }
-        GameObject _obj = Instantiate(inventoryScript.attachmentImages[(int)attachment.type], attImageContainer.transform);
+        GameObject _obj = Instantiate(inventoryScript.attachmentImages[(int)attachment.type-1], attImageContainer.transform);
         attRarityImage = _obj.GetComponentsInChildren<Image>()[1];
-        attRarityImage.color = InventoryManager.instance.rarityColors[(int)attachment.rarity];
+        attRarityImage.color = InventoryManager.instance.rarityColors[(int)attachment.rarity-1];
     }
 
     public void OnPointerEnter(PointerEventData eventData)
