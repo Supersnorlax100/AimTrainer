@@ -94,6 +94,11 @@ public class EnemySpawner : MonoBehaviour
     // These 2 functions are for sub enemy death
     public void ExitroomCheck()
     {
+        Debug.Log(gameObject.GetComponentsInChildren<Transform>().Length);
+        foreach(Transform child in gameObject.GetComponentsInChildren<Transform>())
+        {
+            Debug.Log(child.name);
+        }
         if (numberOfSpawnedEnemys >= maxEnemyCount && gameObject.GetComponentsInChildren<Transform>().Length <= 5)
         {
             // Debug.Log("exit room invoke");
@@ -102,22 +107,23 @@ public class EnemySpawner : MonoBehaviour
     }
     void ExitroomCheckDelay()
     {
+        Debug.Log("delay");
         Invoke("ExitroomCheck", 0.1f);
     }
 
     public void SpawnWait()
     {
-        Invoke("Spawn", 0.01f);
+        Invoke("Spawn", 0.1f);
     }
 
     public void Spawn()
     {
         Transform[] children = gameObject.GetComponentsInChildren<Transform>();
-        Debug.Log("children length: " + children.Length);
-        for (int i = 0; i < children.Length; i++)
-        {
-            Debug.Log("child: " + children[i].name);
-        }
+        //Debug.Log("children length: " + children.Length);
+        //for (int i = 0; i < children.Length; i++)
+        //{
+        //    Debug.Log("child: " + children[i].name);
+        //}
         // ExitroomCheck();
         if (numberOfSpawnedEnemys >= maxEnemyCount && gameObject.GetComponentsInChildren<Transform>().Length <= 5)
         {

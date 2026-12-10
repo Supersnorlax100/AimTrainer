@@ -4,15 +4,19 @@ public class SlimeParent : MonoBehaviour
 {
     private void Start()
     {
-        EventHandeler.onSubEnemyDeath += CheckChildren;
-        EventHandeler.onEnemyDeath += CheckChildren;
+        EventHandeler.onSubEnemyDeath += CheckChildrenDelay;
+        EventHandeler.onEnemyDeath += CheckChildrenDelay;
     }
     private void OnDisable()
     {
-        EventHandeler.onEnemyDeath -= CheckChildren;
-        EventHandeler.onSubEnemyDeath -= CheckChildren;
+        EventHandeler.onEnemyDeath -= CheckChildrenDelay;
+        EventHandeler.onSubEnemyDeath -= CheckChildrenDelay;
     }
 
+    public void CheckChildrenDelay()
+    {
+        Invoke("CheckChildren", 0.01f);
+    }
     public void CheckChildren()
     {
         if (GetComponentsInChildren<Transform>().Length == 1)
