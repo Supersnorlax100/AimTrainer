@@ -1,5 +1,6 @@
 using UnityEngine;
 using TMPro;
+using Unity.VisualScripting;
 
 public class TimerScript : MonoBehaviour
 {
@@ -82,6 +83,10 @@ public class TimerScript : MonoBehaviour
             // Debug.Log("bonus time cur time post mult" + (GameManager.instance.curTime * (1 + GameManager.instance.timeMultStat/100)));
             Debug.Log("bonus time: " + bonusTime);
             if (bonusTime > 0) hasBonusTimeRemaining = true;
+            else
+            {
+                hasBonusTimeRemaining = false;
+            }
             if (bonusTime >= 100)
             {
                 bonusSeconds = Mathf.FloorToInt(bonusTime / 100);
@@ -145,6 +150,9 @@ public class TimerScript : MonoBehaviour
         }
         else
         {
+            bonusCentiseconds = 0;
+            bonusSeconds = 0;
+            bonusMinutes = 0;
             if (seconds <= 0 && minutes <= 0 && centiseconds <= 0)
             {
                 CancelInvoke("UpdateTimer");
@@ -172,8 +180,9 @@ public class TimerScript : MonoBehaviour
             GameManager.instance.curTime--;
             timerTextUI.text = string.Format("{0:00}:{1:00}:{2:00}", minutes, seconds, centiseconds);
             timerTextUI.color = Color.orangeRed;
+            roomTime++;
         }
-        roomTime++;
+        
     }
 
     public void CountdownTimer() 
